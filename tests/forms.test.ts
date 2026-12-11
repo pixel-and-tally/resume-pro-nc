@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { honeypotField, maxUploadBytes, parseContact, parseOrder, parseReview } from "../src/lib/forms";
 import type { Availability } from "../src/lib/schedule";
 import { services } from "../src/site";
+import { validOrder } from "./helpers/order-form";
 
 const cfg: Availability = { timeZone: "America/New_York", callMinutes: 30, stepMinutes: 30, noticeHours: 18, daysAhead: 7, weekly: { 1: [["09:00", "12:00"]] } };
 const now = new Date("2026-10-18T13:00:00Z"); // Sunday 9 AM Eastern
@@ -46,14 +47,51 @@ describe("parseReview", () => {
 });
 
 describe("parseOrder", () => {
-  const base = { name: "Sam Lee", email: "sam@example.com", street: "12 Main St", city: "Belmont", state: "NC", zip: "28012", objective: "Operations manager", resumeLevel: "management" };
-  it("prices a valid order and keeps filled jobs in order", () => {
-    const r = parseOrder(form({ ...base, addons: ["cover-letter"], job1: "Acme, 2020 to now", job3: "Old job" }), services);
+  it("prices a valid order, joins the two name boxes, and keeps filled jobs in order", () => {
+    const r = parseOrder(validOrder({ addons: ["cover-letter"], job3: "Old job" }), services);
     expect(r.ok && r.value.priced.total).toBe(550);
-    expect(r.ok && r.value.jobs).toEqual(["Acme, 2020 to now", "Old job"]);
+    expect(r.ok && r.value.name).toBe("Sam Lee");
+    expect(r.ok && r.value.jobs).toEqual(["Operations manager at Acme, 2018 to now", "Old job"]);
   });
-  it("lists every missing field", () => {
-    const r = parseOrder(form({ name: "", email: "nope", resumeLevel: "" }), services);
-    expect(r).toMatchObject({ invalid: ["name", "email", "services", "street", "city", "state", "zip", "objective"] });
+
+  it("lists every missing field, with first and last name as separate boxes", () => {
+    const r = parseOrder(form({ firstName: "", email: "nope", resumeLevel: "" }), services);
+    expect(r).toMatchObject({ ok: false, spam: false });
+    const invalid = r.ok || r.spam ? [] : r.invalid;
+    expect(invalid).toEqual(
+      expect.arrayContaining(["firstName", "lastName", "email", "phone", "services", "street", "city", "state", "zip", "linkedin", "rush", "careerLevel", "careerChange", "objective", "strengths", "education", "gradDate", "gpa", "development", "certifications", "organizations", "computer", "languages", "achievements", "job1"]),
+    );
+  });
+
+  it("needs everything except publications, community activities, the resume upload and job posting links", () => {
+    expect(parseOrder(validOrder(), services).ok).toBe(true); // none of the four given
+    for (const id of ["publications", "community", "postings"]) expect(parseOrder(validOrder({ [id]: "" }), services).ok).toBe(true);
+    for (const id of ["firstName", "lastName", "email", "phone", "linkedin", "street", "city", "state", "zip", "rush", "careerLevel", "careerChange", "objective", "strengths", "education", "gradDate", "gpa", "development", "certifications", "organizations", "computer", "languages", "achievements", "job1"]) {
+      expect(parseOrder(validOrder({ [id]: "" }), services), id).toMatchObject({ ok: false, invalid: [id] });
+    }
+  });
+
+  it("accepts N/A and None as answers", () => {
+    const r = parseOrder(validOrder({ gpa: "N/A", organizations: "None", development: "n/a", linkedin: "N/A", rush: "None" }), services);
+    expect(r.ok).toBe(true);
+  });
+
+  it("asks coursework and academic projects only of students and entry level", () => {
+    expect(parseOrder(validOrder({ careerLevel: "Student or recent graduate" }), services)).toMatchObject({ invalid: ["coursework", "projects"] });
+    expect(parseOrder(validOrder({ careerLevel: "Entry level", coursework: "Statistics", projects: "Sales model, grew leads 10%" }), services).ok).toBe(true);
+    expect(parseOrder(validOrder({ careerLevel: "Executive" }), services).ok).toBe(true);
+  });
+
+  it("only requires Job 1; later job boxes are optional until the client adds them", () => {
+    expect(parseOrder(validOrder({ job2: "" }), services).ok).toBe(true);
+  });
+
+  it("rejects a career level or career change answer that isn't one of the choices", () => {
+    expect(parseOrder(validOrder({ careerLevel: "Wizard" }), services)).toMatchObject({ invalid: ["careerLevel"] });
+    expect(parseOrder(validOrder({ careerChange: "Maybe" }), services)).toMatchObject({ invalid: ["careerChange"] });
+  });
+
+  it("treats the honeypot as spam", () => {
+    expect(parseOrder(validOrder({ [honeypotField]: "x" }), services)).toEqual({ ok: false, spam: true });
   });
 });

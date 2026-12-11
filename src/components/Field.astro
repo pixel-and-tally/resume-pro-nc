@@ -14,8 +14,13 @@ interface Props {
   inputmode?: "text" | "tel" | "email" | "numeric" | "url";
   maxlength?: number;
   minlength?: number;
+  /** Required boxes that may not apply to everyone: adds "Type N/A if this doesn't apply." */
+  na?: boolean;
 }
-const { id, label, type = "text", autocomplete = "off", required = false, error, hint, rows, placeholder, class: cls = "", inputmode, maxlength, minlength } = Astro.props;
+import { naHint, needAnswer } from "../lib/forms";
+const { id, label, type = "text", autocomplete = "off", required = false, hint: hintText, rows, placeholder, class: cls = "", inputmode, maxlength, minlength, na = false } = Astro.props;
+const hint = [hintText, required && na ? naHint : ""].filter(Boolean).join(" ");
+const error = Astro.props.error ?? (required ? (na ? needAnswer : "Please fill this in.") : undefined);
 const described = [hint && `${id}-hint`, `${id}-error`].filter(Boolean).join(" ");
 ---
 

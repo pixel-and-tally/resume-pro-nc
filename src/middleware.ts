@@ -1,4 +1,5 @@
 import { defineMiddleware } from "astro:middleware";
+import { crossSiteBlocked } from "./lib/origin";
 import { loadSettings } from "./lib/settings";
 
 // Every page runs in the Worker so what Nancy saves in Settings (phones, prices,
@@ -13,6 +14,8 @@ const safety = {
 
 export const onRequest = defineMiddleware(async (ctx, next) => {
   if (ctx.isPrerendered) return next();
+  // Astro's checkOrigin is off (astro.config.mjs) so this can leave the token-protected pickup API out of it.
+  if (crossSiteBlocked(ctx.request, ctx.url)) return new Response(`Cross-site ${ctx.request.method} form submissions are forbidden`, { status: 403 });
   await loadSettings();
   const res = await next();
   try {

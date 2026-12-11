@@ -32,6 +32,8 @@ export default defineConfig({
   }),
   integrations: [sitemap({ customPages, filter: (page) => !/\/(thanks|404)\/?$/.test(page) && !page.includes("/admin") })],
   trailingSlash: "ignore",
+  // Same rule, applied in src/middleware.ts (src/lib/origin.ts), so the pickup API can be left out.
+  security: { checkOrigin: false },
   build: { format: "directory" },
   image: { domains: ["static.wixstatic.com"] },
   vite: { plugins: [tailwindcss()] },

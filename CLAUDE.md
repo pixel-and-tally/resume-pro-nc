@@ -33,6 +33,18 @@ Rule from the rebuild: no feature of the old site may be lost. Look: clean and p
   (`paypalEmail` in `src/site.ts`, nancy@resumepronc.com), with the order id as `custom`. PayPal reports the payment to
   `/api/paypal-ipn` (`src/lib/paypal.ts`), which verifies it, marks the order paid and sends "Received Payment".
   After a phone call Nancy sends the order link from `/admin/send-link/` (email, or a one-tap text). Empty `paypalEmail` switches all copy to "I email an invoice".
+- Order form questions and intake.md: `questionnaire` in `src/lib/forms.ts` drives the form, the server checks, Nancy's email and the
+  dashboard. Everything is required except publications, community and volunteer activities, the resume upload and job posting
+  links (Nancy, 2026-12-10); a required box that doesn't apply takes "N/A". Name is two boxes (`firstName`, `lastName`). Every order
+  email carries `<First> <L> - intake.md` (`src/lib/intake.ts`): answers only, with email, phone, street, ZIP, links, passwords and
+  the last name scrubbed (job posting links kept). The street address and other contact details go only in the email body.
+  The form saves a draft in the visitor's browser (localStorage) and clears it after a successful order.
+- Pickup for the Resume Helper (Nancy's laptop script, `prep.py inbox`): on each order, `src/lib/pickup.ts` keeps `<First> <L> - intake.md`,
+  `- name.txt` and `- current resume.<ext>` under `pickup/<order id>/` in the same KV namespace (30-day auto-delete). The laptop uses
+  `GET /api/pickup`, `GET` and `DELETE /api/pickup/file?id=...` with `Authorization: Bearer <PICKUP_TOKEN>` (Worker secret; 401 without
+  it). Written before the dashboard save and the email, so it works even if either fails. Astro's `checkOrigin` is off and
+  `src/lib/origin.ts` (in `src/middleware.ts`) applies the same cross-site form check to everything except `/api/pickup*`, because a
+  script sends no Origin header.
 - Blog ("Career Tips"): Markdown in `src/content/blog/`. `public/_redirects` maps every old Wix URL
   (pages and all 40 `/single-post/` links) to the new pages; `tests/redirects.test.ts` checks them.
 - Node 22. `npm run dev`, `npm run verify` (astro check + vitest + build). To run a build locally

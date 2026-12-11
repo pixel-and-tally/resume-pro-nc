@@ -85,25 +85,59 @@ export function parseReview(form: FormData): Result<ReviewValue> {
 
 // ---------- Order + questionnaire ----------
 
-export const questionnaire = [
-  { id: "objective", label: "Position or career objective", required: true, hint: "The job title or kind of role you want next." },
+/** Nancy (Dec 10, 2026): everything on the order form is required except publications, community
+ *  and volunteer activities, the resume upload and the job posting links. A question that doesn't
+ *  apply is answered with "N/A". */
+export type Question = {
+  id: string;
+  label: string;
+  /** Defaults to true. */
+  required?: boolean;
+  /** One line instead of a box. */
+  short?: boolean;
+  /** Only asked (and only required) for students and entry level. */
+  studentOnly?: boolean;
+  hint?: string;
+  error?: string;
+};
+
+export const questionnaire: readonly Question[] = [
+  { id: "objective", label: "Position or career objective", hint: "The job title or kind of role you want next.", error: "Tell me the kind of job you're going for." },
   { id: "strengths", label: "Strengths and skills" },
-  { id: "education", label: "Education and training" },
+  { id: "education", label: "Education and training", hint: "Degree or program, school, and city and state." },
+  { id: "gradDate", label: "Graduation date (month/year), or expected date if still in school", short: true, hint: "For example: May 2026." },
+  { id: "gpa", label: "GPA", short: true },
+  { id: "coursework", label: "Relevant coursework", studentOnly: true },
+  { id: "projects", label: "Academic projects", studentOnly: true, hint: "The name, then one or two lines on what you did and the result." },
   { id: "development", label: "Professional development" },
   { id: "certifications", label: "Professional certifications and licensures" },
-  { id: "publications", label: "Publications and presentations" },
+  { id: "organizations", label: "Professional organizations and affiliations" },
+  { id: "publications", label: "Publications and presentations", required: false },
   { id: "computer", label: "Computer skills" },
   { id: "languages", label: "Foreign languages" },
-  { id: "community", label: "Community and volunteer activities" },
+  { id: "community", label: "Community and volunteer activities", required: false },
   {
     id: "achievements",
     label: "Career achievements and measurable results",
     hint: "Vital information, and the most important part. Numbers help: dollars saved, sales grown, people trained, awards won.",
   },
-] as const;
+];
+
+/** Shown on every required box, and what an empty required box says. */
+export const naHint = "Type N/A if this doesn't apply.";
+export const needAnswer = "Please answer this, or type N/A.";
+export const promotionHint = "Were you promoted? From what to what, and when?";
+
+export const careerLevels = ["Student or recent graduate", "Entry level", "Experienced professional", "Manager", "Senior manager or Director", "Executive"] as const;
+/** The levels that get the coursework and academic projects questions. */
+export const studentLevels: readonly string[] = ["Student or recent graduate", "Entry level"];
+export const careerChangeAnswers = ["Yes", "No"] as const;
 
 export type OrderValue = {
+  /** First and last name together, as the rest of the site uses it. */
   name: string;
+  firstName: string;
+  lastName: string;
   email: string;
   phone: string;
   street: string;
@@ -111,6 +145,7 @@ export type OrderValue = {
   state: string;
   zip: string;
   linkedin: string;
+  careerLevel: string;
   careerChange: string;
   rush: string;
   answers: Record<string, string>;
@@ -124,7 +159,15 @@ export type OrderValue = {
 export function parseOrder(form: FormData, services: Service[]): Result<OrderValue> {
   if (text(form, honeypotField)) return { ok: false, spam: true };
   const invalid: string[] = [];
-  const b = basics(form, invalid);
+
+  const firstName = text(form, "firstName", 100);
+  const lastName = text(form, "lastName", 100);
+  const email = text(form, "email", 200);
+  const phone = text(form, "phone", 40);
+  if (!firstName) invalid.push("firstName");
+  if (!lastName) invalid.push("lastName");
+  if (!EMAIL.test(email)) invalid.push("email");
+  if (!PHONE.test(phone)) invalid.push("phone");
 
   const priced = priceOrder({ resume: text(form, "resumeLevel", 40), addons: form.getAll("addons").map(String) }, services);
   if (priced.problems.length) invalid.push("services");
@@ -135,9 +178,24 @@ export function parseOrder(form: FormData, services: Service[]): Result<OrderVal
   if (!addr.state) invalid.push("state");
   if (!addr.zip) invalid.push("zip");
 
-  const answers = Object.fromEntries(questionnaire.map((q) => [q.id, text(form, q.id)]));
-  if (!answers.objective) invalid.push("objective");
+  const linkedin = text(form, "linkedin", 300);
+  if (!linkedin) invalid.push("linkedin");
+  const rush = text(form, "rush", 300);
+  if (!rush) invalid.push("rush");
 
+  const careerLevel = text(form, "careerLevel", 60);
+  if (!(careerLevels as readonly string[]).includes(careerLevel)) invalid.push("careerLevel");
+  const careerChange = text(form, "careerChange", 10);
+  if (!(careerChangeAnswers as readonly string[]).includes(careerChange)) invalid.push("careerChange");
+
+  const student = studentLevels.includes(careerLevel);
+  const answers = Object.fromEntries(questionnaire.map((q) => [q.id, text(form, q.id)]));
+  for (const q of questionnaire) {
+    if ((q.required ?? true) && (!q.studentOnly || student) && !answers[q.id]) invalid.push(q.id);
+  }
+
+  // Job 1 is always asked. The later boxes only appear when the client adds them.
+  if (!text(form, "job1")) invalid.push("job1");
   const jobs = Array.from({ length: maxJobs }, (_, i) => text(form, `job${i + 1}`)).filter(Boolean);
 
   const postings = text(form, "postings")
@@ -150,11 +208,16 @@ export function parseOrder(form: FormData, services: Service[]): Result<OrderVal
   if (up.bad) invalid.push("resume");
 
   const value: OrderValue = {
-    ...b,
+    name: `${firstName} ${lastName}`.trim(),
+    firstName,
+    lastName,
+    email,
+    phone,
     ...addr,
-    linkedin: text(form, "linkedin", 300),
-    careerChange: text(form, "careerChange", 10),
-    rush: text(form, "rush", 300),
+    linkedin,
+    careerLevel,
+    careerChange,
+    rush,
     answers,
     jobs,
     postings,

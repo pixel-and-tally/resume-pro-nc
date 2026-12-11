@@ -3,7 +3,7 @@ import Admin from "../../../layouts/Admin.astro";
 import { isAdmin, maxTotalBytes, pickFile, smsLink, telLink, toBase64 } from "../../../lib/admin";
 import { sameOrigin } from "../../../lib/auth";
 import { draftEmail, finalEmail, paidEmail, paymentReminder } from "../../../lib/client-mail";
-import { questionnaire } from "../../../lib/forms";
+import { isRush, questionnaire } from "../../../lib/forms";
 import { mailConfig, send, type Email } from "../../../lib/mail";
 import { money, paypalLink } from "../../../lib/order";
 import { clientHref } from "../../../lib/desk";
@@ -279,7 +279,7 @@ const fieldError = (k: string) => (errors[k] ? { "aria-invalid": "true" as const
           ))}
           {o.careerLevel && <div><dt class="text-sm font-semibold">Career level</dt><dd class="mt-1 text-muted">{o.careerLevel}</dd></div>}
           {o.careerChange && <div><dt class="text-sm font-semibold">Career change</dt><dd class="mt-1 text-muted">{o.careerChange}</dd></div>}
-          {o.rush && <div><dt class="text-sm font-semibold">Deadline or rush request</dt><dd class="mt-1 font-semibold text-danger">{o.rush}</dd></div>}
+          {isRush(o.rush) && <div><dt class="text-sm font-semibold">Deadline or rush request</dt><dd class="mt-1 font-semibold text-danger">{o.rush}</dd></div>}
         </dl>
       </section>
 

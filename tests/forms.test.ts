@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { honeypotField, maxUploadBytes, parseContact, parseOrder, parseReview } from "../src/lib/forms";
+import { honeypotField, isRush, maxUploadBytes, parseContact, parseOrder, parseReview } from "../src/lib/forms";
 import type { Availability } from "../src/lib/schedule";
 import { services } from "../src/site";
 import { validOrder } from "./helpers/order-form";
@@ -43,6 +43,13 @@ describe("parseReview", () => {
     expect(parseReview(form({ ...base, resume: new File(["x"], "a.exe") }))).toMatchObject({ invalid: ["resume"] });
     expect(parseReview(form({ ...base, resume: pdf(maxUploadBytes + 1) }))).toMatchObject({ invalid: ["resume"] });
     expect(parseReview(form({ ...base, resume: pdf() })).ok).toBe(true);
+  });
+});
+
+describe("isRush", () => {
+  it("counts only a real deadline as a rush", () => {
+    for (const s of ["", "N/A", "na", "None", "No", "no.", " Not applicable "]) expect(isRush(s)).toBe(false);
+    for (const s of ["Interview on the 15th", "ASAP", "Nope, but soon"]) expect(isRush(s)).toBe(true);
   });
 });
 

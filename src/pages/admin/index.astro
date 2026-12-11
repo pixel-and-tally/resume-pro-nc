@@ -4,6 +4,7 @@ import { isAdmin, smsLink, telLink } from "../../lib/admin";
 import { agenda, clientHref, clients, matches, numbers, type Tone } from "../../lib/desk";
 import { money } from "../../lib/order";
 import { formatDay, formatStamp, inView, listMessages, listOrders, messageKinds, statuses, views, type ViewId } from "../../lib/records";
+import { isRush } from "../../lib/forms";
 import { localDateString } from "../../lib/schedule";
 import { store } from "../../lib/store";
 import { site } from "../../site";
@@ -170,7 +171,7 @@ const badge = (st: string) =>
                   <p>{o.lines.map((l) => l.name).join(", ")}</p>
                   <p class="text-muted">
                     {money(o.total)} · ordered {formatStamp(o.createdAt)}
-                    {o.rush && <span class="font-semibold text-danger"> · Rush: {o.rush}</span>}
+                    {isRush(o.rush) && <span class="font-semibold text-danger"> · Rush: {o.rush}</span>}
                   </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 sm:flex-col sm:items-end">

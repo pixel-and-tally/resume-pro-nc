@@ -48,6 +48,14 @@ describe("Today list", () => {
     expect(tasks[0].title).toBe("Send Client late's first draft");
   });
 
+  it("lists a far-off order early only for a real rush, not N/A, None or No", () => {
+    const far = (rush: string) => ({ ...markPaid(order(`far-${rush}`, "2026-11-19"), day("2026-11-19"), 7), dueDate: "2026-12-01", rush });
+    for (const rush of ["N/A", "None", "No", "n/a."]) expect(agenda([far(rush)], [], now)).toEqual([]);
+    const tasks = agenda([far("Need it by Friday")], [], now);
+    expect(tasks.map((t) => t.tone)).toEqual(["soon"]);
+    expect(tasks[0].detail).toContain("Rush: Need it by Friday.");
+  });
+
   it("flags unpaid orders after a few days and draft silence", () => {
     const unpaid = order("unpaid", "2026-11-16");
     const fresh = order("fresh", "2026-11-19");

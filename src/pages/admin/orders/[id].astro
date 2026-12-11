@@ -277,6 +277,7 @@ const fieldError = (k: string) => (errors[k] ? { "aria-invalid": "true" as const
           {questionnaire.filter((q) => o.answers[q.id]).map((q) => (
             <div><dt class="text-sm font-semibold">{q.label}</dt><dd class="mt-1 whitespace-pre-line text-muted">{o.answers[q.id]}</dd></div>
           ))}
+          {o.careerLevel && <div><dt class="text-sm font-semibold">Career level</dt><dd class="mt-1 text-muted">{o.careerLevel}</dd></div>}
           {o.careerChange && <div><dt class="text-sm font-semibold">Career change</dt><dd class="mt-1 text-muted">{o.careerChange}</dd></div>}
           {o.rush && <div><dt class="text-sm font-semibold">Deadline or rush request</dt><dd class="mt-1 font-semibold text-danger">{o.rush}</dd></div>}
         </dl>

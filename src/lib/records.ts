@@ -38,6 +38,8 @@ export type OrderRecord = {
   phone: string;
   address: { street: string; city: string; state: string; zip: string };
   linkedin: string;
+  /** Added Dec 2026; older orders don't have it. */
+  careerLevel?: string;
   careerChange: string;
   rush: string;
   lines: { name: string; price: number }[];
@@ -126,6 +128,7 @@ export function orderFromForm(v: OrderValue, id: string, now: Date, resume: File
     phone: v.phone,
     address: { street: v.street, city: v.city, state: v.state, zip: v.zip },
     linkedin: v.linkedin,
+    careerLevel: v.careerLevel,
     careerChange: v.careerChange,
     rush: v.rush,
     lines: v.priced.lines,

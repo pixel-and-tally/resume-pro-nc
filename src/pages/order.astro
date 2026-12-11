@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import PageHead from "../components/PageHead.astro";
 import Field from "../components/Field.astro";
 import { services, site } from "../site";
-import { honeypotField, maxJobs, maxUploadBytes, questionnaire, uploadTypes } from "../lib/forms";
+import { careerChangeAnswers, careerLevels, honeypotField, maxJobs, maxUploadBytes, promotionHint, questionnaire, studentLevels, uploadTypes } from "../lib/forms";
 import { money } from "../lib/order";
 
 const resumes = services.filter((s) => s.kind === "resume");
@@ -84,10 +84,11 @@ const choice =
       <fieldset class={part}>
         <legend class={`${legend} float-left w-full`}><span class="text-accent">2.</span> About you</legend>
         <div class="grid gap-5 sm:grid-cols-2">
-          <Field id="name" label="Full name" autocomplete="name" required error="Tell me your name." />
+          <Field id="firstName" label="First name" autocomplete="given-name" required error="Tell me your first name." />
+          <Field id="lastName" label="Last name" autocomplete="family-name" required error="Tell me your last name." />
           <Field id="email" label="Email" type="email" autocomplete="email" required error="Enter an email I can reply to, like you@example.com." />
-          <Field id="phone" label="Phone" type="tel" inputmode="tel" autocomplete="tel" error="Enter a phone number with area code, like 704-555-0123." />
-          <Field id="linkedin" label="LinkedIn profile link" type="url" autocomplete="url" placeholder="linkedin.com/in/your-name" />
+          <Field id="phone" label="Phone" type="tel" inputmode="tel" autocomplete="tel" required error="Enter a phone number with area code, like 704-555-0123." />
+          <Field id="linkedin" label="LinkedIn profile link" autocomplete="url" placeholder="linkedin.com/in/your-name" required na error="Paste your LinkedIn link, or type N/A." class="sm:col-span-2" />
           <Field id="street" label="Street address" autocomplete="street-address" class="sm:col-span-2" required error="Enter your street address." />
           <Field id="city" label="City" autocomplete="address-level2" required error="Enter your city." />
           <div class="grid grid-cols-[1fr_1.2fr] gap-4">
@@ -101,14 +102,26 @@ const choice =
       <fieldset class={part}>
         <legend class={`${legend} float-left w-full`}><span class="text-accent">3.</span> Your experience</legend>
         <p class="text-muted">
-          Use these as prompts. Answer what applies and skip the rest. Don't worry about formatting, grammar or punctuation.
-          Just give me your facts, information and dates, and I'll take care of the rest.
+          Please answer every question. If one doesn't apply to you, type N/A. Only publications, volunteer activities, your resume file and job posting links are optional.
+          Don't worry about formatting, grammar or punctuation. Just give me your facts, information and dates, and I'll take care of the rest.
         </p>
+        <p class="-mt-3 text-xs text-muted">Your answers are saved on this device as you type, so you can leave and come back. They're cleared once your order goes through.</p>
 
-        <fieldset class="flex flex-col gap-2">
-          <legend class="text-sm font-semibold">Is this a career change for you? <span class="font-normal text-muted">(optional)</span></legend>
+        <fieldset id="careerLevel" class="flex flex-col gap-2" tabindex="-1" data-error="Pick the one that fits you best." aria-describedby="careerLevel-error" data-student-levels={JSON.stringify(studentLevels)}>
+          <legend class="text-sm font-semibold">Where are you in your career? <span class="text-accent" aria-hidden="true">*</span></legend>
+          <p id="careerLevel-error" class="text-sm font-semibold text-danger" hidden></p>
+          <div class="mt-2 grid gap-3 sm:grid-cols-2">
+            {careerLevels.map((v) => (
+              <label class={`${choice} !p-3 !px-4`}><input type="radio" name="careerLevel" value={v} class="accent-[var(--color-accent)]" /> {v}</label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset id="careerChange" class="flex flex-col gap-2" tabindex="-1" data-error="Pick Yes or No." aria-describedby="careerChange-error">
+          <legend class="text-sm font-semibold">Is this a career change for you? <span class="text-accent" aria-hidden="true">*</span></legend>
+          <p id="careerChange-error" class="text-sm font-semibold text-danger" hidden></p>
           <div class="mt-2 flex gap-3">
-            {["Yes", "No"].map((v) => (
+            {careerChangeAnswers.map((v) => (
               <label class={`${choice} !p-3 !px-4`}><input type="radio" name="careerChange" value={v} class="accent-[var(--color-accent)]" /> {v}</label>
             ))}
           </div>
@@ -116,27 +129,37 @@ const choice =
 
         {
           questionnaire.map((q) => (
-            <Field
-              id={q.id}
-              label={q.label}
-              rows={q.id === "achievements" ? 6 : 3}
-              required={"required" in q && q.required}
-              hint={"hint" in q ? q.hint : undefined}
-              error={"required" in q && q.required ? "Tell me the kind of job you're going for." : undefined}
-            />
+            <div class="flex flex-col" data-student={q.studentOnly ? "" : undefined}>
+              <Field
+                id={q.id}
+                label={q.label}
+                rows={q.short ? undefined : q.id === "achievements" ? 6 : 3}
+                required={q.required ?? true}
+                na={q.required ?? true}
+                hint={q.hint}
+                error={q.error}
+              />
+            </div>
           ))
         }
 
         <div class="flex flex-col gap-4" data-jobs data-max={maxJobs}>
           <div>
-            <p class="text-sm font-semibold">Employment history <span class="font-normal text-muted">(optional)</span></p>
+            <p class="text-sm font-semibold">Employment history <span class="text-accent" aria-hidden="true">*</span></p>
             <p class="mt-1 text-xs text-muted">One box per job, most recent first: title, company, city, dates, and what you did. Skip this if your current resume has it.</p>
           </div>
           {
             Array.from({ length: maxJobs }, (_, i) => (
-              <div class="flex flex-col gap-1.5" data-job hidden={i > 3}>
-                <label for={`job${i + 1}`} class="text-sm font-semibold">Job {i + 1}{i === 0 ? " (most recent)" : ""}</label>
-                <textarea id={`job${i + 1}`} name={`job${i + 1}`} rows="4" class="field"></textarea>
+              <div data-job hidden={i > 0}>
+                <Field
+                  id={`job${i + 1}`}
+                  label={`Job ${i + 1}${i === 0 ? " (most recent)" : ""}`}
+                  rows={4}
+                  required
+                  na
+                  hint={promotionHint}
+                  error={i === 0 ? "Tell me about your most recent job, or type N/A." : "Fill in this job, or type N/A."}
+                />
               </div>
             ))
           }
@@ -158,7 +181,7 @@ const choice =
         </div>
         <Field id="postings" label="Job postings you're applying for" rows={4} placeholder="https://..."
           hint="Paste a link to each posting, one per line. I'll match your resume to what they're asking for." />
-        <Field id="rush" label="Deadline or rush request" hint={`Typical turnaround is ${site.turnaround}. Need it sooner? Tell me when.`} />
+        <Field id="rush" label="Deadline or rush request" required na hint={`Typical turnaround is ${site.turnaround}. Need it sooner? Tell me when.`} error="Tell me your deadline, or type N/A." />
       </fieldset>
 
       <div class="flex flex-col gap-3 border-t border-rule pt-10">
@@ -187,12 +210,14 @@ const choice =
 <script>
   import { wireForm } from "../scripts/form";
   import { money } from "../lib/order";
+  import { honeypotField } from "../lib/forms";
 
   const form = document.querySelector<HTMLFormElement>("[data-order-form]");
   if (form) {
     const lines = document.querySelector<HTMLElement>("[data-summary-lines]")!;
     const totalEl = document.querySelector<HTMLElement>("[data-summary-total]")!;
     const pickers = Array.from(form.querySelectorAll<HTMLInputElement>("input[name=resumeLevel], input[name=addons]"));
+    type Box = HTMLInputElement | HTMLTextAreaElement;
 
     const picked = () => pickers.filter((p) => p.checked && p.value);
     const render = () => {
@@ -212,6 +237,81 @@ const choice =
       totalEl.textContent = money(items.reduce((s, p) => s + Number(p.dataset.price), 0));
     };
 
+    // Shows or tucks away a question. Tucked-away boxes are switched off, so they aren't required or sent.
+    const setShown = (el: HTMLElement, shown: boolean) => {
+      el.hidden = !shown;
+      el.querySelectorAll<Box>("input, textarea").forEach((c) => (c.disabled = !shown));
+    };
+
+    // Employment history: Job 1 shows; "Add another job" reveals the next box.
+    const jobBoxes = Array.from(form.querySelectorAll<HTMLElement>("[data-job]"));
+    const showJobs = (n: number) => jobBoxes.forEach((b, i) => setShown(b, i < Math.max(1, n)));
+    const jobsShown = () => jobBoxes.filter((b) => !b.hidden).length;
+    const add = form.querySelector<HTMLButtonElement>("[data-add-job]")!;
+    add.addEventListener("click", () => {
+      const next = jobBoxes.find((b) => b.hidden);
+      if (next) {
+        setShown(next, true);
+        next.querySelector("textarea")?.focus();
+      }
+      add.hidden = jobBoxes.every((b) => !b.hidden);
+      save();
+    });
+
+    // Coursework and academic projects are only asked of students and entry level.
+    const levelBox = form.querySelector<HTMLElement>("#careerLevel")!;
+    const studentLevels: string[] = JSON.parse(levelBox.dataset.studentLevels ?? "[]");
+    const syncStudent = () => {
+      const level = form.querySelector<HTMLInputElement>("input[name=careerLevel]:checked")?.value ?? "";
+      form.querySelectorAll<HTMLElement>("[data-student]").forEach((el) => setShown(el, studentLevels.includes(level)));
+    };
+
+    // Save progress in this browser as they type, so leaving and coming back doesn't lose anything.
+    const draftKey = "rpn-order-draft-v1";
+    type Draft = { text: Record<string, string>; checked: string[]; jobs: number };
+    let finished = false;
+    const fields = () => Array.from(form.querySelectorAll<Box>("input, textarea")).filter((c) => c.name && c.type !== "file" && c.name !== honeypotField);
+    const save = () => {
+      if (finished) return;
+      const draft: Draft = { text: {}, checked: [], jobs: jobsShown() };
+      for (const c of fields()) {
+        if (c.type === "radio" || c.type === "checkbox") {
+          if ((c as HTMLInputElement).checked) draft.checked.push(`${c.name}=${c.value}`);
+        } else draft.text[c.name] = c.value;
+      }
+      try {
+        localStorage.setItem(draftKey, JSON.stringify(draft));
+      } catch {
+        // Private browsing or a full disk: the form still works, it just can't save.
+      }
+    };
+    const restore = () => {
+      try {
+        const draft = JSON.parse(localStorage.getItem(draftKey) ?? "null") as Draft | null;
+        if (!draft) return;
+        for (const c of fields()) {
+          if (c.type === "radio" || c.type === "checkbox") (c as HTMLInputElement).checked = draft.checked.includes(`${c.name}=${c.value}`);
+          else if (c.name in draft.text) c.value = draft.text[c.name];
+        }
+        showJobs(draft.jobs);
+      } catch {
+        localStorage.removeItem(draftKey);
+      }
+    };
+    let timer: number | undefined;
+    const saveSoon = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(save, 250);
+    };
+    form.addEventListener("input", saveSoon);
+    form.addEventListener("change", saveSoon);
+    window.addEventListener("pagehide", save);
+    document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && save());
+
+    showJobs(1);
+    restore();
+    add.hidden = jobBoxes.every((b) => !b.hidden);
+
     // Preselect from /order/?resume=professional&add=linkedin
     const params = new URLSearchParams(location.search);
     const resume = params.get("resume");
@@ -221,19 +321,11 @@ const choice =
       if (box) box.checked = true;
     }
     pickers.forEach((p) => p.addEventListener("change", render));
+    form.querySelectorAll("input[name=careerLevel]").forEach((r) => r.addEventListener("change", syncStudent));
+    syncStudent();
     render();
 
-    // Repeatable jobs: show the next hidden box.
-    const add = form.querySelector<HTMLButtonElement>("[data-add-job]")!;
-    add.addEventListener("click", () => {
-      const next = form.querySelector<HTMLElement>("[data-job][hidden]");
-      if (next) {
-        next.hidden = false;
-        next.querySelector("textarea")?.focus();
-      }
-      if (!form.querySelector("[data-job][hidden]")) add.hidden = true;
-    });
-
+    const groups = ["careerLevel", "careerChange"];
     const { setError } = wireForm(form, {
       failMessage: "That didn't send. Please try again in a minute, or email Nancy@ResumeProNC.com.",
       extraChecks: () => {
@@ -241,7 +333,14 @@ const choice =
         const hasResume = items.some((p) => p.name === "resumeLevel");
         const bad = items.length === 0 || (items.some((p) => p.value === "cover-letter") && !hasResume);
         setError("services", bad ? (document.getElementById("services")!.dataset.error ?? "") : "");
-        return bad ? ["services"] : [];
+        const unanswered = groups.filter((g) => !form.querySelector(`input[name=${g}]:checked`));
+        groups.forEach((g) => setError(g, unanswered.includes(g) ? (document.getElementById(g)!.dataset.error ?? "") : ""));
+        return [...(bad ? ["services"] : []), ...unanswered];
+      },
+      onSuccess: () => {
+        finished = true;
+        window.clearTimeout(timer);
+        localStorage.removeItem(draftKey);
       },
       successUrl: () => {
         const items = picked();
@@ -251,5 +350,6 @@ const choice =
       },
     });
     pickers.forEach((p) => p.addEventListener("change", () => setError("services", "")));
+    groups.forEach((g) => form.querySelectorAll(`input[name=${g}]`).forEach((r) => r.addEventListener("change", () => setError(g, ""))));
   }
 </script>

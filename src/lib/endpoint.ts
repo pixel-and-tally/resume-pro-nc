@@ -7,6 +7,8 @@ import type { Result } from "./forms";
 
 type Handler<T> = {
   page: string; // where the form lives, for no-JS error redirects
+  /** Return true to turn this caller away (too many tries). Nothing about them is kept. */
+  limited?: (request: Request) => boolean;
   parse: (form: FormData) => Result<T>;
   /** Keeps the submission for Nancy's dashboard; returns its id and dashboard path. */
   save?: (value: T, now: Date) => Promise<{ id: string; path: string }>;
@@ -20,6 +22,8 @@ export function formEndpoint<T>(h: Handler<T>) {
     const json = request.headers.get("accept")?.includes("application/json") ?? false;
     const reply = (status: number, body: Record<string, unknown>, to: string) => (json ? Response.json(body, { status }) : redirect(to, 303));
     const back = `${h.page}?error=1`;
+
+    if (h.limited?.(request)) return reply(429, { ok: false, error: "too_many" }, back);
 
     let form: FormData;
     try {

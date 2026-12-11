@@ -4,6 +4,7 @@ import { buildCallIcs, formatDate, formatTime, type Availability } from "./sched
 import { site } from "../site";
 import { money } from "./order";
 import { questionnaire, toAttachment, type ContactValue, type OrderValue, type ReviewValue } from "./forms";
+import { buildIntake, clientTag } from "./intake";
 
 export type SendConfig = { apiKey: string; to: string; from: string };
 type Attachment = { filename: string; content: string };
@@ -82,8 +83,17 @@ export async function reviewEmail(v: ReviewValue, dashboardUrl = ""): Promise<Em
   };
 }
 
-export async function orderEmail(v: OrderValue, dashboardUrl = ""): Promise<Email> {
-  const file = await toAttachment(v.resume);
+/** The client's resume for Nancy's files: renamed "<First> <L> - current resume.<ext>", contents untouched. */
+export async function renamedResume(v: OrderValue, tag = clientTag(v.firstName, v.lastName)): Promise<Attachment | null> {
+  if (!v.resume) return null;
+  const ext = (v.resume.name.match(/\.[A-Za-z0-9]{1,8}$/)?.[0] ?? "").toLowerCase();
+  return { filename: `${tag} - current resume${ext}`, content: Buffer.from(await v.resume.arrayBuffer()).toString("base64") };
+}
+
+export async function orderEmail(v: OrderValue, dashboardUrl = "", now = new Date()): Promise<Email> {
+  const tag = clientTag(v.firstName, v.lastName);
+  const intake = buildIntake(v, now, tag);
+  const resume = await renamedResume(v, tag);
   const order = v.priced.lines.map((l) => `  ${l.name}: ${money(l.price)}`).join("\n");
   const answers = questionnaire
     .map((q) => section(`${q.label}:`, v.answers[q.id]))
@@ -109,15 +119,16 @@ export async function orderEmail(v: OrderValue, dashboardUrl = ""): Promise<Emai
       `Phone: ${v.phone || "Not given"}`,
       `Address: ${address}`,
       `LinkedIn: ${v.linkedin || "Not given"}`,
+      `Career level: ${v.careerLevel || "Not answered"}`,
       `Career change: ${v.careerChange || "Not answered"}`,
       "",
       "QUESTIONNAIRE",
       answers,
       jobs ? `EMPLOYMENT HISTORY\n${jobs}` : "",
       v.postings.length ? `JOB POSTINGS THEY'RE APPLYING FOR\n${v.postings.map((p) => `  ${p}`).join("\n")}\n` : "",
-      file ? "Their current resume is attached." : "No resume attached.",
+      `Attached: "${intake.filename}" (their answers with all contact details removed, for your AI assistant)${resume ? ` and "${resume.filename}" (their current resume, unchanged).` : ". No resume was attached."}`,
     ].join("\n"),
-    attachments: file ? [file] : undefined,
+    attachments: [{ filename: intake.filename, content: Buffer.from(intake.text, "utf-8").toString("base64") }, ...(resume ? [resume] : [])],
   };
 }
 

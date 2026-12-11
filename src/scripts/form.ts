@@ -10,6 +10,8 @@ export type FormOptions = {
   /** Where to go after a successful send. */
   successUrl: (data: FormData) => string;
   failMessage: string;
+  /** Runs once the order has gone through, just before leaving the page. */
+  onSuccess?: () => void;
 };
 
 const errorEl = (id: string) => document.getElementById(`${id}-error`);
@@ -17,7 +19,9 @@ const errorEl = (id: string) => document.getElementById(`${id}-error`);
 export function wireForm(form: HTMLFormElement, opts: FormOptions) {
   const summary = form.querySelector<HTMLElement>("[data-form-error]")!;
   const button = form.querySelector<HTMLButtonElement>("[type=submit]")!;
-  const controls = () => Array.from(form.querySelectorAll<Control>("input[data-error], select[data-error], textarea[data-error]")).filter((c) => !c.disabled);
+  const allControls = () => Array.from(form.querySelectorAll<Control>("input[data-error], select[data-error], textarea[data-error]"));
+  // Boxes that are switched off (disabled) or tucked away (hidden) aren't checked: they weren't asked.
+  const controls = () => allControls().filter((c) => !c.disabled && !c.closest("[hidden]"));
 
   const setError = (id: string, message: string) => {
     const el = errorEl(id);
@@ -48,7 +52,7 @@ export function wireForm(form: HTMLFormElement, opts: FormOptions) {
     return !bad;
   };
 
-  controls().forEach((c) => {
+  allControls().forEach((c) => {
     c.addEventListener("blur", () => c.value && check(c));
     c.addEventListener("input", () => c.getAttribute("aria-invalid") && check(c));
     c.addEventListener("change", () => c.getAttribute("aria-invalid") && check(c));
@@ -89,6 +93,7 @@ export function wireForm(form: HTMLFormElement, opts: FormOptions) {
       const res = await fetch(form.action, { method: "POST", body: data, headers: { Accept: "application/json" } });
       const body = (await res.json().catch(() => ({}))) as { ok?: boolean; invalid?: string[]; next?: string };
       if (res.ok && body.ok) {
+        opts.onSuccess?.();
         location.href = body.next || opts.successUrl(data);
         return;
       }

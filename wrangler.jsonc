@@ -3,7 +3,7 @@
 // (with public/_redirects and public/_headers); the form endpoints, Nancy's
 // dashboard and the weekday morning run use the Worker (src/worker.ts).
 // Secrets (RESEND_API_KEY, CONTACT_TO_EMAIL, CONTACT_FROM_EMAIL, ADMIN_PASSWORD, SESSION_SECRET,
-// optional SITE_URL) are set in the Cloudflare dashboard: Workers & Pages > resume-pro-nc >
+// PICKUP_TOKEN for the Resume Helper on Nancy's laptop, optional SITE_URL) are set in the Cloudflare dashboard: Workers & Pages > resume-pro-nc >
 // Settings > Variables and Secrets. Custom domain: Settings > Domains & Routes.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
@@ -17,7 +17,7 @@
   "assets": { "binding": "ASSETS", "directory": "./dist" },
   // Keep variables set in the dashboard when a deploy runs.
   "keep_vars": true,
-  // Orders, messages and uploaded files. No id needed: the first deploy creates the namespace and later deploys reuse it.
+  // Orders, messages and uploaded files, plus the pickup/ files waiting for the Resume Helper. No id needed: the first deploy creates the namespace and later deploys reuse it.
   "kv_namespaces": [{ "binding": "STORE" }],
   // Weekdays at 12:00 UTC: 7 AM Eastern in winter, 8 AM in summer.
   "triggers": { "crons": ["0 12 * * 1-5"] },

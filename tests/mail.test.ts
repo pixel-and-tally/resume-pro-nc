@@ -4,6 +4,7 @@ import { questionnaireReceived } from "../src/lib/client-mail";
 import { parseOrder } from "../src/lib/forms";
 import type { Availability } from "../src/lib/schedule";
 import { services } from "../src/site";
+import { validOrder } from "./helpers/order-form";
 
 const cfg: Availability = { timeZone: "America/New_York", callMinutes: 30, stepMinutes: 30, noticeHours: 18, daysAhead: 7, weekly: { 1: [["09:00", "12:00"]] } };
 const now = new Date("2026-10-18T13:00:00Z");
@@ -21,20 +22,30 @@ describe("emails", () => {
   });
 
   it("puts the order, answers and resume in the order email, and a receipt for the client", async () => {
-    const f = new FormData();
-    Object.entries({ name: "Sam Lee", email: "sam@example.com", street: "12 Main St", city: "Belmont", state: "NC", zip: "28012", objective: "Ops manager", resumeLevel: "entry", achievements: "Cut costs 15%" }).forEach(([k, v]) => f.set(k, v));
-    f.set("resume", new File(["hello"], "Sam Resume.pdf"));
+    const f = validOrder({ resumeLevel: "entry", objective: "Ops manager", achievements: "Cut costs 15%" });
+    f.set("resume", new File(["hello"], "Sam Lee Resume.pdf"));
     const r = parseOrder(f, services);
     if (!r.ok) throw new Error("expected a valid order");
-    const e = await orderEmail(r.value);
+    const e = await orderEmail(r.value, "", now);
     expect(e.subject).toBe("New order: Sam Lee, $295");
     expect(e.text).toContain("Cut costs 15%");
-    expect(e.attachments?.[0]).toMatchObject({ filename: "Sam Resume.pdf", content: Buffer.from("hello").toString("base64") });
+    expect(e.text).toContain("Address: 12 Main St Belmont, NC 28012");
+    // intake.md first, then the resume under its new name with the contents untouched.
+    expect(e.attachments?.map((a) => a.filename)).toEqual(["Sam L - intake.md", "Sam L - current resume.pdf"]);
+    expect(e.attachments?.[1].content).toBe(Buffer.from("hello").toString("base64"));
+    expect(Buffer.from(e.attachments![0].content, "base64").toString("utf-8")).toContain("# Sam L. - intake");
     expect(questionnaireReceived("Sam Lee", 295, ["Entry Level Resume"], "nancy@example.com", "").text).toContain("I'll email you an invoice");
     const paid = questionnaireReceived("Sam Lee", 295, ["Entry Level Resume"], "nancy@example.com", "https://paypal.example/x");
     expect(paid.text).toContain("Hi Sam,");
     expect(paid.text).toContain("Pay with PayPal or card: https://paypal.example/x");
     expect(paid.html).toContain('<a href="https://paypal.example/x">');
+  });
+
+  it("attaches only intake.md when no resume was uploaded", async () => {
+    const r = parseOrder(validOrder(), services);
+    if (!r.ok) throw new Error("expected a valid order");
+    const e = await orderEmail(r.value, "", now);
+    expect(e.attachments?.map((a) => a.filename)).toEqual(["Sam L - intake.md"]);
   });
 
   it("sends through Resend and throws on failure", async () => {

@@ -2,6 +2,8 @@ import { formEndpoint } from "../../lib/endpoint";
 import { parseOrder, type OrderValue } from "../../lib/forms";
 import { questionnaireReceived } from "../../lib/client-mail";
 import { orderEmail } from "../../lib/mail";
+import { storePickup } from "../../lib/pickup";
+import { callerOf, overLimit } from "../../lib/ratelimit";
 import { paypalLink } from "../../lib/order";
 import { newId, orderFromForm, orderKey, saveFile } from "../../lib/records";
 import { store } from "../../lib/store";
@@ -13,10 +15,18 @@ const itemName = (v: OrderValue) => `Resume Pro NC: ${v.priced.lines.map((l) => 
 
 export const POST = formEndpoint({
   page: "/order/",
+  // Basic spam brake: 20 order posts per caller every 10 minutes (counted in memory, nothing saved).
+  limited: (request) => overLimit(`order:${callerOf(request)}`, 20, 10 * 60_000),
   parse: (form) => parseOrder(form, services),
   save: async (v, now) => {
     const s = store();
     const id = newId(now);
+    // The Resume Helper's pickup first: it doesn't depend on the dashboard save or the email.
+    try {
+      await storePickup(s, id, v, now);
+    } catch {
+      console.error("Order: could not put the files in the pickup (the email to Nancy still has everything)");
+    }
     const resume = v.resume ? await saveFile(s, id, v.resume, "Their current resume", now) : null;
     await s.setJSON(orderKey(id), orderFromForm(v, id, now, resume));
     return { id, path: `/admin/orders/${id}/` };

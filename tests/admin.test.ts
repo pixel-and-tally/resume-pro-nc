@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createSession, passwordMatches, validSession } from "../src/lib/auth";
 import { draftEmail, finalEmail, greeting, inquiryEmail, inquiryText, paidEmail } from "../src/lib/client-mail";
 import { parseOrder } from "../src/lib/forms";
+import { validOrder } from "./helpers/order-form";
 import { addBusinessDays, addDays, inView, listOrders, markPaid, orderFromForm, orderKey, saveFile, setStatus, views, type OrderRecord } from "../src/lib/records";
 import { memoryStore } from "../src/lib/store";
 import { services } from "../src/site";
@@ -9,8 +10,7 @@ import { services } from "../src/site";
 const now = new Date("2026-11-20T15:00:00Z"); // a Friday
 
 function order(extra: Record<string, string> = {}): OrderRecord {
-  const f = new FormData();
-  Object.entries({ name: "Sam Lee", email: "sam@example.com", street: "12 Main St", city: "Belmont", state: "NC", zip: "28012", objective: "Ops manager", resumeLevel: "professional", ...extra }).forEach(([k, v]) => f.set(k, v));
+  const f = validOrder({ objective: "Ops manager", resumeLevel: "professional", ...extra });
   const r = parseOrder(f, services);
   if (!r.ok) throw new Error("expected a valid order");
   return orderFromForm(r.value, "2026-11-20-abc123", now, null);

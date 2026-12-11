@@ -126,6 +126,11 @@ export const questionnaire: readonly Question[] = [
 /** Shown on every required box, and what an empty required box says. */
 export const naHint = "Type N/A if this doesn't apply.";
 export const needAnswer = "Please answer this, or type N/A.";
+/** "N/A", "None" and the like: the box was answered, but there is nothing in it (no rush, no GPA). */
+export const noAnswer = (s: string) => !s || /^(n\/?a|none|not applicable|nothing)[.!]?$/i.test(s.trim());
+/** A rush box answered "N/A", "None" or "No" is not a rush. */
+export const isRush = (s: string) => !noAnswer(s) && !/^no[.!]?$/i.test(s.trim());
+
 export const promotionHint = "Were you promoted? From what to what, and when?";
 
 export const careerLevels = ["Student or recent graduate", "Entry level", "Experienced professional", "Manager", "Senior manager or Director", "Executive"] as const;

@@ -3,6 +3,7 @@
 // tests all agree on what needs her attention.
 import { money } from "./order";
 import { addBusinessDays, formatDay, type MessageRecord, type OrderRecord } from "./records";
+import { isRush } from "./forms";
 import { localDateString } from "./schedule";
 
 export const deskTimeZone = "America/New_York";
@@ -65,12 +66,13 @@ export function agenda(orders: OrderRecord[], messages: MessageRecord[], now: Da
 
   for (const o of orders) {
     const base = { href: `/admin/orders/${o.id}/`, name: o.name, phone: o.phone };
-    const rush = o.rush ? ` Rush: ${o.rush}.` : "";
+    const rushing = isRush(o.rush);
+    const rush = rushing ? ` Rush: ${o.rush}.` : "";
     if ((o.status === "queued" || o.status === "writing") && o.dueDate) {
       const what = o.draftCount ? `revised draft ${o.draftCount + 1}` : "first draft";
       if (o.dueDate < today) add({ ...base, tone: "late", title: `Send ${o.name}'s ${what}`, detail: `Was due ${formatDay(o.dueDate)}. ${items(o)}.${rush}` });
       else if (o.dueDate === today) add({ ...base, tone: "today", title: `Send ${o.name}'s ${what}`, detail: `Due today. ${items(o)}.${rush}` });
-      else if (o.dueDate <= soon || o.rush) add({ ...base, tone: "soon", title: `Write ${o.name}'s ${what}`, detail: `Due ${formatDay(o.dueDate)}. ${items(o)}.${rush}` });
+      else if (o.dueDate <= soon || rushing) add({ ...base, tone: "soon", title: `Write ${o.name}'s ${what}`, detail: `Due ${formatDay(o.dueDate)}. ${items(o)}.${rush}` });
     } else if (o.status === "queued" || o.status === "writing") {
       add({ ...base, tone: "soon", title: `Set a due date for ${o.name}`, detail: `Paid, but no draft date yet. ${items(o)}.` });
     }

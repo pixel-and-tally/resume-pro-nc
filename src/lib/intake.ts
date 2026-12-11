@@ -3,7 +3,7 @@
 // ZIP, LinkedIn or other link, password, or last name. Every answer goes through scrub() first.
 // (The job posting links are the one thing kept, on purpose.)
 import { localDateString } from "./schedule";
-import type { OrderValue } from "./forms";
+import { noAnswer, type OrderValue } from "./forms";
 
 const TIME_ZONE = "America/New_York";
 
@@ -102,8 +102,6 @@ export function scrub(input: string, ctx: ScrubContext, opts: { keepLinks?: bool
   return parts.map((p, i) => (i % 2 ? p : scrubPlain(p, ctx, false))).join("");
 }
 
-/** "N/A", "None" and the like carry no information for the writer, so they are left out of intake.md. */
-const nothing = (s: string) => !s || /^(n\/?a|none|not applicable|nothing)[.!]?$/i.test(s.trim());
 
 /** Letters, numbers, spaces, apostrophes and hyphens only, so it is safe in a file name. */
 const nameSafe = (s: string) => s.normalize("NFC").replace(/[^\p{L}\p{N} '-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 40);
@@ -120,7 +118,7 @@ export function buildIntake(v: OrderValue, now: Date, tag = clientTag(v.firstNam
   const ctx: ScrubContext = { lastName: v.lastName, street: v.street, zip: v.zip };
   const clean = (s: string, keepLinks = false) => {
     const out = scrub(s, ctx, { keepLinks }).trim();
-    return nothing(out) ? "" : out;
+    return noAnswer(out) ? "" : out;
   };
 
   const out: string[] = [];

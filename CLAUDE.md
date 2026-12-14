@@ -7,6 +7,20 @@ the old site and the rebuild plan: https://claude.ai/artifact/DffaTexyFkzYNM6nd8
 Rule from the rebuild: no feature of the old site may be lost. Look: clean and professional
 (Blake, 2026-11-20), "the well-set page": the site is typeset like an excellent resume.
 
+## Two storefronts, one Worker (Blake, 2026-12-14)
+
+- resume-pro.com (and www.) is the same site under Brenda Burtch's name (Nancy's sister, no longer in the business):
+  her name, photo (`public/brenda.jpg`), YouTube video, Jacksonville FL phone, Brenda@Resume-Pro.com. `src/lib/brand.ts`
+  picks the brand from the host (`resume-pro.localhost:4321` locally) and `src/middleware.ts` renders the page inside it;
+  `site` in `src/site.ts` is a Proxy that returns the `pro` overrides on that brand. Prices, hours, turnaround and PayPal
+  (nancy@resumepronc.com) stay shared.
+- Orders and messages from resume-pro.com go into Nancy's one dashboard with `brand: "pro"` (shown as "via resume-pro.com"),
+  her notification subjects start with "[resume-pro.com]", and client emails for those orders are signed by Brenda with
+  Reply-To her address. Nancy's Google review link is left out on them.
+- Nancy's testimonials never show on resume-pro.com (`clientQuotes()` returns none): that would be fake reviews.
+- `/admin` on resume-pro.com redirects to www.resumepronc.com (Settings under Brenda's brand would show her details).
+  `/admin/send-link/` sends resumepronc.com links only, for now. `tests/brand.test.ts` covers all of this.
+
 ## Stack
 
 - Astro 5 static site, Tailwind 4 (CSS-first tokens in `src/theme.css`), TypeScript strict.

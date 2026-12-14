@@ -1,10 +1,10 @@
 ---
 import Base from "../layouts/Base.astro";
 import PageHead from "../components/PageHead.astro";
-import { samples } from "../site";
+import { samples, site } from "../site";
 ---
 
-<Base title="Sample Resumes" description="Samples of resumes written by Nancy Turner. Every resume is personalized for one client, never a template.">
+<Base title="Sample Resumes" description={`Samples of resumes written by ${site.owner}. Every resume is personalized for one client, never a template.`}>
   <PageHead
     label="Samples"
     title="Samples of my work."

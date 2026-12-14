@@ -2,7 +2,7 @@
 import Base from "../../../layouts/Base.astro";
 import PageHead from "../../../components/PageHead.astro";
 import PostList from "../../../components/PostList.astro";
-import { blogCategories } from "../../../site";
+import { blogCategories, site } from "../../../site";
 import { slugify, sortedPosts } from "../../../lib/blog";
 
 const name = blogCategories.find((c) => slugify(c) === Astro.params.category);
@@ -10,7 +10,7 @@ if (!name) return new Response(null, { status: 404 });
 const posts = (await sortedPosts()).filter((p) => p.data.categories.includes(name));
 ---
 
-<Base title={`${name} | Career Tips`} description={`Career tips from Resume Pro NC: ${name}.`}>
+<Base title={`${name} | Career Tips`} description={`Career tips from ${site.name}: ${name}.`}>
   <PageHead label="Career Tips" title={name} lead={`${posts.length} articles.`} />
   <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6"><PostList posts={posts} active={name} /></div>
 </Base>

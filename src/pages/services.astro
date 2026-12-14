@@ -13,7 +13,7 @@ const groups = [
 const orderLink = (id: string, kind: string) => (kind === "resume" ? `/order/?resume=${id}` : `/order/?add=${id}`);
 ---
 
-<Base title="Services & Pricing" description="Resume writing from $295, LinkedIn profiles $325, cover letters $55 and interview coaching $150. Personally written by Nancy Turner.">
+<Base title="Services & Pricing" description={`Resume writing from $295, LinkedIn profiles $325, cover letters $55 and interview coaching $150. Personally written by ${site.owner}.`}>
   <PageHead
     label="Services & Pricing"
     title="Clear prices. One writer."

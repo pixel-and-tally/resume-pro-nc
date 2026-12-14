@@ -7,11 +7,11 @@ import { site } from "../site";
 import { honeypotField } from "../lib/forms";
 ---
 
-<Base title="Contact" description="Questions about resume writing? Call, email, send a message, or book a free 30-minute phone consultation with Nancy Turner.">
+<Base title="Contact" description={`Questions about resume writing? Call, email, send a message, or book a free 30-minute phone consultation with ${site.owner}.`}>
   <PageHead label="Contact" title="Let's talk about your next job." lead="I'd love the chance to earn your business and I welcome any questions. Send a message, book a free phone consultation, or call me directly." />
 
   <div class="mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_18rem]">
-    <form id="contact" method="POST" action="/api/contact" novalidate data-contact-form class="flex min-w-0 flex-col gap-10 rounded-card bg-sheet p-6 shadow-[var(--shadow-sheet)] sm:p-9">
+    <form id="contact" method="POST" action="/api/contact" novalidate data-contact-form data-fail={`That didn't send. Please try again in a minute, or call ${site.phones[0].number}.`} class="flex min-w-0 flex-col gap-10 rounded-card bg-sheet p-6 shadow-[var(--shadow-sheet)] sm:p-9">
       <p class="hidden" aria-hidden="true"><label>Leave this empty: <input name={honeypotField} tabindex="-1" autocomplete="off" /></label></p>
       <div data-form-error role="alert" tabindex="-1" hidden class="rounded-card border border-danger px-4 py-3 font-semibold text-danger"></div>
 
@@ -74,7 +74,7 @@ import { honeypotField } from "../lib/forms";
     form.addEventListener("change", sync);
     sync();
     wireForm(form, {
-      failMessage: "That didn't send. Please try again in a minute, or call 704-998-1088.",
+      failMessage: form.dataset.fail ?? "",
       extraChecks: () => {
         const day = form.querySelector("input[name=callDate]:checked");
         const time = form.querySelector("input[name=callTime]:checked");

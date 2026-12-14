@@ -11,12 +11,13 @@
  * starting point, and tests/site.test.ts pins the starting prices.
  */
 import type { Availability } from "./lib/schedule";
+import { currentBrand } from "./lib/brand";
 
 /** Wix-hosted images from the old site. Copy them into /public before the Wix plan ends. */
 const wix = (id: string, w: number, h: number) =>
   `https://static.wixstatic.com/media/${id}/v1/fill/w_${w},h_${h},al_c,q_85,enc_auto/${id}`;
 
-export const site = {
+const nc = {
   name: "Resume Pro NC",
   tagline: "Resumes, LinkedIn profiles and cover letters, written by a real person.",
   owner: "Nancy Turner",
@@ -53,9 +54,41 @@ export const site = {
 
   // Hero banner from the old home page (job seeker celebrating at a desk).
   heroPhoto: wix("d45992_b10da7ac86e24885a753f59bc6e7b255~mv2.jpg", 2400, 1150),
-  nancyPhoto: wix("13e2d0_5a17b775028849449f1869ed3741c4c9~mv2.jpg", 640, 800),
+  ownerPhoto: wix("13e2d0_5a17b775028849449f1869ed3741c4c9~mv2.jpg", 640, 800),
   dougPhoto: wix("d45992_de521611c8dc43b1baf747b14c20852e~mv2.jpg", 480, 600),
+  /** YouTube video id shown under the intro on the home page. Empty = no video. */
+  video: "",
+  education: "North Carolina State University, degree in Communication.",
+  experience: "Many years of writing experience and a successful background in Corporate America.",
 } as const;
+
+/**
+ * resume-pro.com: the same site under Brenda Burtch's name (Blake, 2026-12-14).
+ * Details from her old Wix site. Prices, hours and turnaround stay shared with
+ * Nancy's Settings; contact details here always win on resume-pro.com.
+ */
+const pro: Partial<Record<keyof typeof nc, unknown>> = {
+  name: "Resume Pro",
+  owner: "Brenda Burtch",
+  firstName: "Brenda",
+  url: "https://www.resume-pro.com",
+  description:
+    "Brenda Burtch writes resumes, LinkedIn profiles and cover letters for entry-level to executive job seekers. Personally written, never outsourced. Free resume review.",
+  email: "Brenda@Resume-Pro.com",
+  phones: [{ label: "Jacksonville, FL", number: "904-419-9881" }],
+  reviewRequestUrl: "",
+  googleReviewsUrl: "",
+  ownerPhoto: "/brenda.jpg",
+  video: "vTJqWtZnO4Q",
+  education: "University of Hawaii graduate.",
+  experience: "Over 20 years of writing experience and a successful executive background in Corporate America.",
+};
+
+/** The business facts for this request's brand (see src/lib/brand.ts). */
+export const site = new Proxy(nc, {
+  get: (target, key, receiver) =>
+    currentBrand() === "pro" && key in pro ? pro[key as keyof typeof nc] : Reflect.get(target, key, receiver),
+}) as typeof nc;
 
 export type Service = {
   id: string;
@@ -171,7 +204,7 @@ export const steps = [
 ];
 
 /** Real client quotes from the old site, as written. Add new ones only with permission. */
-export const testimonials = [
+const ncTestimonials = [
   {
     quote:
       "I am amazed how Nancy transformed my resume! After not hearing back from applying to many jobs, I decided to use this resume service. I am so thankful I did because I just got the perfect job using my new resume! I highly recommend!",
@@ -194,6 +227,10 @@ export const testimonials = [
     place: "Puerto Rico",
   },
 ];
+
+/** Nancy's reviews never show under Brenda's name; resume-pro.com shows none until it has its own. */
+export const clientQuotes = (): typeof ncTestimonials => (currentBrand() === "pro" ? [] : ncTestimonials);
+export const testimonials = ncTestimonials;
 
 export const faqs = [
   {

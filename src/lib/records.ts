@@ -2,6 +2,7 @@
 // moves through: questionnaire in, paid and on the schedule, writing, draft out,
 // final delivered.
 import type { ContactValue, OrderValue, ReviewValue } from "./forms";
+import { currentBrand, type BrandId } from "./brand";
 import { localDateString } from "./schedule";
 import type { Store } from "./store";
 
@@ -31,6 +32,8 @@ export type ViewId = (typeof views)[number]["id"] | "messages";
 
 export type OrderRecord = {
   id: string;
+  /** "pro" = came in through resume-pro.com (Brenda's name). Missing = resumepronc.com. */
+  brand?: BrandId;
   createdAt: string;
   status: Status;
   name: string;
@@ -66,6 +69,8 @@ export type OrderRecord = {
 export type MessageKind = "message" | "call" | "review";
 export type MessageRecord = {
   id: string;
+  /** "pro" = came in through resume-pro.com. Missing = resumepronc.com. */
+  brand?: BrandId;
   kind: MessageKind;
   createdAt: string;
   name: string;
@@ -118,9 +123,13 @@ export function addBusinessDays(date: string, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** Only resume-pro.com records get a brand, so older and resumepronc.com records stay as they are. */
+const brandTag = (): { brand?: BrandId } => (currentBrand() === "pro" ? { brand: "pro" } : {});
+
 export function orderFromForm(v: OrderValue, id: string, now: Date, resume: FileRef | null): OrderRecord {
   return {
     id,
+    ...brandTag(),
     createdAt: now.toISOString(),
     status: "awaiting-payment",
     name: v.name,
@@ -146,6 +155,7 @@ export function orderFromForm(v: OrderValue, id: string, now: Date, resume: File
 export function messageFromContact(v: ContactValue, id: string, now: Date, callAt: string): MessageRecord {
   return {
     id,
+    ...brandTag(),
     kind: callAt ? "call" : "message",
     createdAt: now.toISOString(),
     name: v.name,
@@ -164,6 +174,7 @@ export function messageFromContact(v: ContactValue, id: string, now: Date, callA
 export function messageFromReview(v: ReviewValue, id: string, now: Date, resume: FileRef | null): MessageRecord {
   return {
     id,
+    ...brandTag(),
     kind: "review",
     createdAt: now.toISOString(),
     name: v.name,

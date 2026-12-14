@@ -1,8 +1,9 @@
 ---
 // Nancy's logo: "RESUME PRO" in gold with "Resume Writing Service" script (public/logo.png, white made transparent).
+import { site } from "../site";
 type Props = { class?: string };
 const { class: cls = "h-10 sm:h-12" } = Astro.props;
 ---
-<a href="/" class="inline-flex shrink-0 items-center" aria-label="Resume Pro NC, home">
+<a href="/" class="inline-flex shrink-0 items-center" aria-label={`${site.name}, home`}>
   <img src="/logo.png" alt="Resume Pro, Resume Writing Service" width="654" height="163" class:list={["w-auto", cls]} />
 </a>

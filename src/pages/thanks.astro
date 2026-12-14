@@ -4,7 +4,7 @@ import { site } from "../site";
 ---
 
 <Base title="Thank you" noindex>
-  <div class="mx-auto max-w-3xl px-4 py-20 sm:px-6" data-thanks data-paypal={site.paypalEmail}>
+  <div class="mx-auto max-w-3xl px-4 py-20 sm:px-6" data-thanks data-paypal={site.paypalEmail} data-brand={site.name}>
     <p class="label">Received</p>
     <h1 class="mt-4 text-4xl sm:text-5xl" data-title>Thank you. Your message is in.</h1>
     <p class="mt-5 text-lg leading-relaxed text-muted" data-lead>I've emailed you a confirmation, and I'll reply within one business day. If you don't see it, check your spam folder.</p>
@@ -45,7 +45,7 @@ import { site } from "../site";
       ...items.map((i) => Object.assign(document.createElement("li"), { className: "py-2", textContent: i })),
     );
     root.querySelector<HTMLElement>("[data-total]")!.textContent = money(total);
-    const link = paypalLink(root.dataset.paypal ?? "", total, `Resume Pro NC: ${items.join(", ")}`);
+    const link = paypalLink(root.dataset.paypal ?? "", total, `${root.dataset.brand ?? "Resume Pro NC"}: ${items.join(", ")}`);
     if (link) {
       const a = root.querySelector<HTMLAnchorElement>("[data-pay]")!;
       a.href = link;

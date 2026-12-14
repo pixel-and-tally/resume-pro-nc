@@ -1,5 +1,6 @@
 ---
 import Admin from "../../../layouts/Admin.astro";
+import { brandLabel, withBrand } from "../../../lib/brand";
 import { isAdmin, maxTotalBytes, pickFile, smsLink, telLink, toBase64 } from "../../../lib/admin";
 import { sameOrigin } from "../../../lib/auth";
 import { draftEmail, finalEmail, paidEmail, paymentReminder } from "../../../lib/client-mail";
@@ -72,8 +73,10 @@ if (Astro.request.method === "POST" && sameOrigin(Astro.request)) {
         }
       } else result = "paid-quiet";
     } else if (action === "remind") {
-      const item = `Resume Pro NC: ${o.lines.map((l) => l.name).join(", ")}`;
-      await mail(paymentReminder(o, nancy, paypalLink(site.paypalEmail, o.total, item, { orderId: o.id, siteUrl: site.url })));
+      const link = withBrand(o.brand, () =>
+        paypalLink(site.paypalEmail, o.total, `${site.name}: ${o.lines.map((l) => l.name).join(", ")}`, { orderId: o.id, siteUrl: site.url }),
+      );
+      await mail(paymentReminder(o, nancy, link));
       o.log.push({ at: now.toISOString(), what: "Emailed: payment link" });
     } else if (action === "writing") {
       setStatus(o, "writing", now, "Started writing");
@@ -136,10 +139,11 @@ const isUrl = (v: string) => v.startsWith("http://") || v.startsWith("https://")
 const box = "rounded-card border border-rule bg-sheet p-5 sm:p-6";
 const h2 = "font-display text-2xl";
 const today = localDateString(new Date(), "America/New_York");
+const who = withBrand(o.brand, () => `${site.firstName} with ${site.name}`);
 const texts = [
-  { label: "Draft is in your email", body: `Hi ${first}, it's Nancy with Resume Pro NC. I just emailed your resume draft. If you don't see it, please check your spam folder. Let me know what you think!` },
-  { label: "Quick question", body: `Hi ${first}, it's Nancy with Resume Pro NC. I'm working on your resume and have a quick question. Do you have a few minutes to talk today?` },
-  { label: "Final files sent", body: `Hi ${first}, it's Nancy with Resume Pro NC. Your final resume files are in your email. It was a pleasure working with you, best of luck!` },
+  { label: "Draft is in your email", body: `Hi ${first}, it's ${who}. I just emailed your resume draft. If you don't see it, please check your spam folder. Let me know what you think!` },
+  { label: "Quick question", body: `Hi ${first}, it's ${who}. I'm working on your resume and have a quick question. Do you have a few minutes to talk today?` },
+  { label: "Final files sent", body: `Hi ${first}, it's ${who}. Your final resume files are in your email. It was a pleasure working with you, best of luck!` },
 ];
 const fieldError = (k: string) => (errors[k] ? { "aria-invalid": "true" as const, autofocus: Object.keys(errors)[0] === k } : {});
 ---
@@ -148,7 +152,7 @@ const fieldError = (k: string) => (errors[k] ? { "aria-invalid": "true" as const
   <a href="/admin/" class="text-sm font-semibold text-accent underline underline-offset-4">All orders</a>
   <div class="mt-4 flex flex-wrap items-start justify-between gap-4">
     <div>
-      <h1 class="text-3xl sm:text-4xl">{o.name}</h1>
+      <h1 class="text-3xl sm:text-4xl">{o.name}{brandLabel(o.brand) && <span class="ml-3 align-middle rounded bg-accent-soft px-2 py-1 text-sm font-semibold text-accent">via {brandLabel(o.brand)}</span>}</h1>
       <p class="mt-1 text-muted">{o.lines.map((l) => l.name).join(", ")} · {money(o.total)}</p>
       <a href={clientHref(o.email)} class="mt-1 inline-block text-sm font-semibold text-accent underline underline-offset-4">Everything from {first}</a>
     </div>
@@ -255,7 +259,7 @@ const fieldError = (k: string) => (errors[k] ? { "aria-invalid": "true" as const
               <form method="post" class="flex flex-wrap items-center gap-3">
                 <input type="hidden" name="action" value="followup" />
                 <p class="text-muted">About a month after delivery, a quick "how's the search going?" goes a long way. It shows up on your Today list then.</p>
-                {o.phone && <a href={smsLink(o.phone, `Hi ${first}, it's Nancy with Resume Pro NC. I was thinking about you and wanted to see how the job search is going! Let me know if I can help with anything.`)} class="btn btn-quiet !px-3 !py-1.5">Text {first}</a>}
+                {o.phone && <a href={smsLink(o.phone, `Hi ${first}, it's ${who}. I was thinking about you and wanted to see how the job search is going! Let me know if I can help with anything.`)} class="btn btn-quiet !px-3 !py-1.5">Text {first}</a>}
                 <button class="btn btn-quiet !px-3 !py-1.5">I checked in</button>
               </form>
             )}

@@ -12,7 +12,8 @@ interface Props {
 
 const { title, description = site.description, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | Resume Writing Service`;
-const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
+// site.url, not Astro.site: resume-pro.com pages are their own, not copies of resumepronc.com.
+const canonical = new URL(Astro.url.pathname, site.url).href;
 ---
 
 <!doctype html>

@@ -4,7 +4,7 @@ import PageHead from "../components/PageHead.astro";
 import { site } from "../site";
 ---
 
-<Base title="Privacy" description="How Resume Pro NC handles the details you send.">
+<Base title="Privacy" description={`How ${site.name} handles the details you send.`}>
   <PageHead label="Privacy" title="Your details stay private." />
   <div class="prose-sheet mx-auto max-w-3xl px-4 py-12 text-muted sm:px-6">
     <p>When you send a form on this site, your answers and any file you attach are emailed to {site.owner} so she can do the work you asked for. Nothing is stored on this website, and nothing is sold or shared.</p>

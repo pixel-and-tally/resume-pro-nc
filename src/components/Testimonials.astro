@@ -1,5 +1,6 @@
 ---
-import { testimonials } from "../site";
+import { clientQuotes } from "../site";
+const testimonials = clientQuotes();
 interface Props { limit?: number }
 const { limit = testimonials.length } = Astro.props;
 ---

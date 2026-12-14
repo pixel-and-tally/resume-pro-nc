@@ -22,7 +22,7 @@ const choice =
   />
 
   <div class="mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_20rem]">
-    <form id="order" method="POST" action="/api/order" enctype="multipart/form-data" novalidate class="flex min-w-0 flex-col gap-12" data-order-form>
+    <form id="order" method="POST" action="/api/order" enctype="multipart/form-data" novalidate class="flex min-w-0 flex-col gap-12" data-order-form data-fail={`That didn't send. Please try again in a minute, or email ${site.email}.`}>
       <p class="hidden" aria-hidden="true"><label>Leave this empty: <input name={honeypotField} tabindex="-1" autocomplete="off" /></label></p>
       <div data-form-error role="alert" tabindex="-1" hidden class="rounded-card border border-danger bg-sheet px-4 py-3 font-semibold text-danger"></div>
 
@@ -327,7 +327,7 @@ const choice =
 
     const groups = ["careerLevel", "careerChange"];
     const { setError } = wireForm(form, {
-      failMessage: "That didn't send. Please try again in a minute, or email Nancy@ResumeProNC.com.",
+      failMessage: form.dataset.fail ?? "",
       extraChecks: () => {
         const items = picked();
         const hasResume = items.some((p) => p.name === "resumeLevel");

@@ -5,7 +5,7 @@ import ResumeSheet from "../components/ResumeSheet.astro";
 import Steps from "../components/Steps.astro";
 import Testimonials from "../components/Testimonials.astro";
 import { getCollection } from "astro:content";
-import { freeOffers, services, site } from "../site";
+import { clientQuotes, freeOffers, services, site } from "../site";
 import { money } from "../lib/order";
 
 const posts = (await getCollection("blog")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
@@ -41,18 +41,18 @@ const promises = [
     </div>
   </section>
 
-  <!-- Nancy, right under the banner (as on the old front page) -->
+  <!-- The owner, right under the banner (as on the old front page) -->
   <section class="border-b border-rule">
     <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-[auto_1fr] md:gap-14 md:py-20">
-      {site.nancyPhoto && (
+      {site.ownerPhoto && (
         <a href="/about/" class="shrink-0 justify-self-center md:justify-self-start">
-          <img src={site.nancyPhoto} alt={`${site.owner}, owner and writer at ${site.name}`} width="640" height="800" loading="eager"
+          <img src={site.ownerPhoto} alt={`${site.owner}, owner and writer at ${site.name}`} width="640" height="800" loading="eager"
             class="size-48 rounded-full border-4 border-sheet object-cover object-top shadow-[var(--shadow-sheet)] md:size-64" />
         </a>
       )}
       <div>
         <p class="label">Let me tell you about myself</p>
-        <h2 class="mt-3 text-3xl sm:text-4xl">Hi, I'm Nancy, the Resume Pro.</h2>
+        <h2 class="mt-3 text-3xl sm:text-4xl">Hi, I'm {site.firstName}, the Resume Pro.</h2>
         <p class="mt-4 max-w-2xl text-lg leading-relaxed text-muted">
           I love writing resumes and helping my clients land their dream job. I write resumes, LinkedIn profiles and
           cover letters for every career level. You bring the facts and dates. I turn them into a resume that gets interviews.
@@ -71,6 +71,13 @@ const promises = [
           Prefer to talk first? <a href="/contact/#call" class="text-accent underline underline-offset-4">Book a free 30-minute phone consultation.</a>
         </p>
       </div>
+      {site.video && (
+        <div class="md:col-span-2">
+          <iframe src={`https://www.youtube-nocookie.com/embed/${site.video}?rel=0`} title={`A message from ${site.owner}`} loading="lazy"
+            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen
+            class="mx-auto aspect-video w-full max-w-3xl rounded-card border border-rule shadow-[var(--shadow-sheet)]"></iframe>
+        </div>
+      )}
     </div>
   </section>
 
@@ -150,11 +157,13 @@ const promises = [
     <a href="/order/" class="btn btn-primary mt-10">Start an order</a>
   </Section>
 
-  <Section label="Clients say" id="testimonials">
-    <h2 class="text-3xl sm:text-4xl">What people say.</h2>
-    <div class="mt-10"><Testimonials /></div>
-    {site.googleReviewsUrl && <a href={site.googleReviewsUrl} class="mt-8 inline-block font-semibold text-accent underline underline-offset-4">Read reviews on Google</a>}
-  </Section>
+  {clientQuotes().length > 0 && (
+    <Section label="Clients say" id="testimonials">
+      <h2 class="text-3xl sm:text-4xl">What people say.</h2>
+      <div class="mt-10"><Testimonials /></div>
+      {site.googleReviewsUrl && <a href={site.googleReviewsUrl} class="mt-8 inline-block font-semibold text-accent underline underline-offset-4">Read reviews on Google</a>}
+    </Section>
+  )}
 
   <Section label="Career tips" tone="sunk">
     <div class="flex flex-wrap items-end justify-between gap-4">

@@ -2,9 +2,13 @@
 // Reply-To is the visitor, so hitting Reply answers them.
 import { buildCallIcs, formatDate, formatTime, type Availability } from "./schedule";
 import { site } from "../site";
+import { brandLabel, currentBrand } from "./brand";
 import { money } from "./order";
 import { questionnaire, toAttachment, type ContactValue, type OrderValue, type ReviewValue } from "./forms";
 import { buildIntake, clientTag } from "./intake";
+
+/** Marks Nancy's notification emails for resume-pro.com so she knows which name to answer as. */
+const tagged = (subject: string) => (brandLabel(currentBrand()) ? `[${brandLabel(currentBrand())}] ${subject}` : subject);
 
 export type SendConfig = { apiKey: string; to: string; from: string };
 type Attachment = { filename: string; content: string };
@@ -37,7 +41,7 @@ export function contactEmail(v: ContactValue, availability: Availability, now: D
     ...dashboardLine(dashboardUrl),
   ];
   return {
-    subject: call ? `Phone consultation request: ${v.name}, ${call}` : `Website message: ${v.subject || v.name}`,
+    subject: tagged(call ? `Phone consultation request: ${v.name}, ${call}` : `Website message: ${v.subject || v.name}`),
     text: lines.join("\n"),
     replyTo: v.email,
     attachments: call
@@ -66,7 +70,7 @@ export function contactEmail(v: ContactValue, availability: Availability, now: D
 export async function reviewEmail(v: ReviewValue, dashboardUrl = ""): Promise<Email> {
   const file = await toAttachment(v.resume);
   return {
-    subject: `Free resume review: ${v.name}`,
+    subject: tagged(`Free resume review: ${v.name}`),
     replyTo: v.email,
     text: [
       `Name: ${v.name}`,
@@ -102,7 +106,7 @@ export async function orderEmail(v: OrderValue, dashboardUrl = "", now = new Dat
   const jobs = v.jobs.map((j, i) => section(`Job ${i + 1}${i === 0 ? " (most recent)" : ""}:`, j)).join("\n");
   const address = [v.street, [v.city, v.state].filter(Boolean).join(", "), v.zip].filter(Boolean).join(" ");
   return {
-    subject: `New order: ${v.name}, ${money(v.priced.total)}`,
+    subject: tagged(`New order: ${v.name}, ${money(v.priced.total)}`),
     replyTo: v.email,
     text: [
       "ORDER",

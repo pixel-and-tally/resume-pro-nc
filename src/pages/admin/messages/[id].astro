@@ -1,5 +1,6 @@
 ---
 import Admin from "../../../layouts/Admin.astro";
+import { brandLabel } from "../../../lib/brand";
 import { isAdmin, smsLink, telLink } from "../../../lib/admin";
 import { sameOrigin } from "../../../lib/auth";
 import { inquiryEmail, inquiryText } from "../../../lib/client-mail";
@@ -29,7 +30,7 @@ if (Astro.request.method === "POST" && sameOrigin(Astro.request)) {
     else if (!cfg.apiKey) replyError = "Email isn't set up yet (RESEND_API_KEY in Cloudflare), so nothing was sent.";
     else {
       try {
-        await send(inquiryEmail(replyBody, cfg.to || site.email), cfg, m.email);
+        await send(inquiryEmail(replyBody, cfg.to || site.email, m.brand), cfg, m.email);
         (m.sent ??= []).push({ at: new Date().toISOString(), what: "Sent your Resume Information email" });
         m.handled = true;
         await s.setJSON(messageKey(m.id), m);
@@ -54,7 +55,7 @@ const box = "rounded-card border border-rule bg-sheet p-5 sm:p-6";
 <Admin title={m.name}>
   <a href="/admin/?view=messages" class="text-sm font-semibold text-accent underline underline-offset-4">All messages</a>
   <p class="label mt-6">{messageKinds[m.kind]}</p>
-  <h1 class="mt-2 text-3xl sm:text-4xl">{m.name}</h1>
+  <h1 class="mt-2 text-3xl sm:text-4xl">{m.name}{brandLabel(m.brand) && <span class="ml-3 align-middle rounded bg-accent-soft px-2 py-1 text-sm font-semibold text-accent">via {brandLabel(m.brand)}</span>}</h1>
   <p class="mt-1 text-muted">Received {formatStamp(m.createdAt)} · <a href={clientHref(m.email)} class="text-sm font-semibold text-accent underline underline-offset-4">Everything from {m.name.split(" ")[0]}</a></p>
   {saved && <p role="status" class="mt-6 rounded bg-accent-soft p-3 text-sm font-semibold text-accent">Saved.</p>}
   {sent && <p role="status" class="mt-6 rounded bg-accent-soft p-3 text-sm font-semibold text-accent">Email sent and marked handled.</p>}

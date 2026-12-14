@@ -11,7 +11,7 @@ import { services, site } from "../../site";
 
 export const prerender = false;
 
-const itemName = (v: OrderValue) => `Resume Pro NC: ${v.priced.lines.map((l) => l.name).join(", ")}`;
+const itemName = (v: OrderValue) => `${site.name}: ${v.priced.lines.map((l) => l.name).join(", ")}`;
 
 export const POST = formEndpoint({
   page: "/order/",

@@ -6,7 +6,8 @@ interface Props {
   class?: string;
 }
 const { slash = "stroke-accent", class: className = "" } = Astro.props;
-const href = "https://pixelandtally.com/?utm_source=resumepronc&utm_medium=site-credit";
+import { currentBrand } from "../lib/brand";
+const href = `https://pixelandtally.com/?utm_source=${currentBrand() === "pro" ? "resume-pro" : "resumepronc"}&utm_medium=site-credit`;
 ---
 
 <a href={href} class:list={["inline-flex items-center gap-2 opacity-80 hover:opacity-100", className]}>

@@ -10,7 +10,7 @@ describe("priceOrder", () => {
   });
 
   it("allows add-ons on their own, except a cover letter", () => {
-    expect(priceOrder({ resume: "", addons: ["coaching"] }, services)).toMatchObject({ total: 150, problems: [] });
+    expect(priceOrder({ resume: "", addons: ["linkedin"] }, services)).toMatchObject({ total: 325, problems: [] });
     expect(priceOrder({ resume: "", addons: ["cover-letter"] }, services).problems).toContain("cover-letter-needs-resume");
   });
 

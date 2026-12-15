@@ -14,7 +14,7 @@ const choice =
   "flex cursor-pointer items-start gap-3 rounded-card border border-rule bg-sheet p-4 transition-colors hover:border-rule-strong has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent";
 ---
 
-<Base title="Start an order" description="Order your resume, LinkedIn profile, cover letter or interview coaching in one step, with the questionnaire built in.">
+<Base title="Start an order" description="Order your resume, LinkedIn profile, or cover letter in one step, with the questionnaire built in.">
   <PageHead
     label="Start an order"
     title="Your order, in one place."
@@ -53,14 +53,14 @@ const choice =
               <input type="radio" name="resumeLevel" value="" data-price="0" class="mt-1 accent-[var(--color-accent)]" checked />
               <span class="flex-1">
                 <span class="font-semibold">No resume this time</span>
-                <span class="mt-0.5 block text-sm text-muted">Just a LinkedIn profile or interview coaching.</span>
+                <span class="mt-0.5 block text-sm text-muted">Just a LinkedIn profile.</span>
               </span>
             </label>
           </div>
         </div>
 
         <div>
-          <p class="text-sm font-semibold">Add-ons and coaching</p>
+          <p class="text-sm font-semibold">Add-ons</p>
           <div class="mt-3 grid gap-3">
             {
               extras.map((s) => (

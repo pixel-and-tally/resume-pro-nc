@@ -65,6 +65,12 @@ const promises = [
             </li>
           ))}
         </ul>
+        {site.award && (
+          <figure class="mt-7 flex items-center gap-4">
+            <img src={site.award} alt={site.awardText} width="899" height="845" class="h-auto w-24 shrink-0" />
+            <figcaption class="font-display text-lg">{site.awardText}</figcaption>
+          </figure>
+        )}
         <p class="mt-7 text-sm text-muted">
           <a href="/about/" class="font-semibold text-accent underline underline-offset-4">More about me</a>
           <span class="mx-2" aria-hidden="true">·</span>
@@ -120,7 +126,7 @@ const promises = [
         </ul>
       </div>
       <div>
-        <p class="text-sm font-semibold text-muted">Add-ons and coaching</p>
+        <p class="text-sm font-semibold text-muted">Add-ons</p>
         <ul class="mt-3 divide-y divide-rule border-y border-rule">
           {
             extras.map((s) => (

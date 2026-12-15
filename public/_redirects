@@ -1,5 +1,7 @@
 # Old Wix URLs -> new pages. Keeps Google rankings and old links working.
 /order-today                /services/                 301
+/interview-coaching         /services/                 301
+/interview-coaching/        /services/                 301
 /free-resume-review         /free-resume-review/       301
 /contact-me                 /contact/                  301
 /questionnaire              /order/                    301

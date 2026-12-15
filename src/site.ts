@@ -34,7 +34,7 @@ const nc = {
     { label: "Greenville, SC", number: "864-735-7123" },
   ],
   /** Shown on the order thank-you page as a Pay with PayPal button. Empty = Nancy emails an invoice. */
-  paypalEmail: "nancy@resumepronc.com",
+  paypalEmail: "ncturner109@gmail.com",
   googleReviewsUrl: "",
   /** Link clients use to leave Nancy a review (sent with the final files). Empty = the line is left out. */
   reviewRequestUrl: "https://www.google.com/maps/place//data=!4m3!3m2!1s0x8856bdc166854ff3:0xb222728c75ae2bd9!12e1?source=g.page.m.ia._&laa=nmx-review-solicitation-ia2",
@@ -55,7 +55,9 @@ const nc = {
   // Hero banner from the old home page (job seeker celebrating at a desk).
   heroPhoto: wix("d45992_b10da7ac86e24885a753f59bc6e7b255~mv2.jpg", 2400, 1150),
   ownerPhoto: wix("13e2d0_5a17b775028849449f1869ed3741c4c9~mv2.jpg", 640, 800),
-  dougPhoto: wix("d45992_de521611c8dc43b1baf747b14c20852e~mv2.jpg", 480, 600),
+  /** Award badge (image in public/) and what it says. Empty = no badge. */
+  award: "",
+  awardText: "",
   /** YouTube video id shown under the intro on the home page. Empty = no video. */
   video: "",
   education: "North Carolina State University, degree in Communication.",
@@ -80,6 +82,9 @@ const pro: Partial<Record<keyof typeof nc, unknown>> = {
   googleReviewsUrl: "",
   ownerPhoto: "/brenda.jpg",
   video: "vTJqWtZnO4Q",
+  // The badge from Brenda's old Wix home page.
+  award: "/best-jacksonville-2023.png",
+  awardText: "Best Jacksonville Resume Writer, 2023",
   education: "University of Hawaii graduate.",
   experience: "Over 20 years of writing experience and a successful executive background in Corporate America.",
 };
@@ -97,7 +102,7 @@ export type Service = {
   /** Who it is for, one line. */
   fit: string;
   summary: string;
-  kind: "resume" | "addon" | "coaching";
+  kind: "resume" | "addon";
   note?: string;
 };
 
@@ -146,16 +151,6 @@ export const services: Service[] = [
     fit: "Added to a resume order",
     summary: "An attention-grabbing cover letter based on your unique background.",
     note: "With a resume order only",
-  },
-  {
-    id: "coaching",
-    name: "Interview Coaching",
-    price: 150,
-    kind: "coaching",
-    fit: "Anyone with an interview coming up",
-    summary:
-      "A one-hour Zoom session with Doug Burtch, a retired Fortune 500 executive. You keep the recording to review before your interviews.",
-    note: "One-hour session",
   },
 ];
 

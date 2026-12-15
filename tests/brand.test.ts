@@ -32,7 +32,7 @@ describe("site facts per brand", () => {
       expect(site.url).toBe("https://www.resume-pro.com");
       expect(site.video).toBe("vTJqWtZnO4Q");
       // Shared: same PayPal account and the same prices.
-      expect(site.paypalEmail).toBe("nancy@resumepronc.com");
+      expect(site.paypalEmail).toBe("ncturner109@gmail.com");
     });
     expect(site.email).toBe("Nancy@ResumeProNC.com");
   });

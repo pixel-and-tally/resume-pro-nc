@@ -11,7 +11,6 @@ describe("price sheet", () => {
       management: 495,
       linkedin: 325,
       "cover-letter": 55,
-      coaching: 150,
     });
   });
 });

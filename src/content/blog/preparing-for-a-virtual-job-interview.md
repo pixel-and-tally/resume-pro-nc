@@ -18,4 +18,4 @@ Here are our tips to help you prepare.
 
 **5. Sit where you can speak freely.** Don't try to do a video interview from your current job. Show respect and common courtesy for your current employer by planning interviews offsite, so that you can speak openly about your work history and your expectations for a future position.
 
-Want more practice? Our [interview coaching](/interview-coaching/) sessions help you gain confidence, refine your communication skills, and learn to market your own professional experience.
+Want more practice? Read my [mock interview tips](/career-tips/mock-interview-tips/) and run through your answers with a friend before the big day.

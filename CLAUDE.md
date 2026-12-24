@@ -61,7 +61,7 @@ Rule from the rebuild: no feature of the old site may be lost. Look: clean and p
   `- name.txt` and `- current resume.<ext>` under `pickup/<order id>/` in the same KV namespace (30-day auto-delete). The laptop uses
   `GET /api/pickup`, `GET` and `DELETE /api/pickup/file?id=...` with `Authorization: Bearer <PICKUP_TOKEN>` (Worker secret; 401 without
   it). Written before the dashboard save and the email, so it works even if either fails. Astro's `checkOrigin` is off and
-  `src/lib/origin.ts` (in `src/middleware.ts`) applies the same cross-site form check to everything except `/api/pickup*`, because a
+  `src/lib/origin.ts` (in `src/middleware.ts`) applies the same cross-site form check to everything except `/api/pickup*` and `/api/paypal-ipn` (PayPal's payment notices), because a
   script sends no Origin header.
 - Blog ("Career Tips"): Markdown in `src/content/blog/`. `public/_redirects` maps every old Wix URL
   (pages and all 40 `/single-post/` links) to the new pages; `tests/redirects.test.ts` checks them.

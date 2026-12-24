@@ -31,3 +31,19 @@ describe("cross-site form check", () => {
     expect(blocked("POST", "/api/pickups", { "content-type": "text/plain" })).toBe(true);
   });
 });
+
+describe("PayPal payment notices", () => {
+  it("lets PayPal post to the site, with or without an Origin header", () => {
+    for (const path of ["/api/paypal-ipn", "/api/paypal-ipn/"])
+      for (const origin of [undefined, "https://www.paypal.com"]) {
+        const url = new URL(`https://www.resume-pro.com${path}`);
+        const headers = { "content-type": "application/x-www-form-urlencoded", ...(origin ? { origin } : {}) };
+        expect(crossSiteBlocked(new Request(url, { method: "POST", headers }), url)).toBe(false);
+      }
+  });
+
+  it("still blocks other addresses", () => {
+    const url = new URL("https://www.resume-pro.com/api/paypal-ipn-other");
+    expect(crossSiteBlocked(new Request(url, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" } }), url)).toBe(true);
+  });
+});

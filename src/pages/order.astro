@@ -3,9 +3,12 @@ import Base from "../layouts/Base.astro";
 import PageHead from "../components/PageHead.astro";
 import Field from "../components/Field.astro";
 import { services, site } from "../site";
-import { careerChangeAnswers, careerLevels, honeypotField, maxJobs, maxUploadBytes, promotionHint, questionnaire, studentLevels, uploadTypes } from "../lib/forms";
+import { careerChangeAnswers, careerLevels, honeypotField, jobHint, maxJobs, maxUploadBytes, promotionHint, questionnaire, studentLevels, uploadTypes } from "../lib/forms";
 import { money } from "../lib/order";
+import { refreshed } from "../lib/brand";
 
+// Questionnaire only: services by name, no prices, totals or checkout. Nancy talks to them, then sends the payment link.
+const fresh = refreshed();
 const resumes = services.filter((s) => s.kind === "resume");
 const extras = services.filter((s) => s.kind !== "resume");
 const legend = "font-display text-2xl sm:text-3xl";
@@ -14,15 +17,18 @@ const choice =
   "flex cursor-pointer items-start gap-3 rounded-card border border-rule bg-sheet p-4 transition-colors hover:border-rule-strong has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent";
 ---
 
-<Base title="Start an order" description="Order your resume, LinkedIn profile, or cover letter in one step, with the questionnaire built in.">
+<Base
+  title={fresh ? "Questionnaire Form" : "Start an order"}
+  description={fresh ? "Fill out the questionnaire for your resume, LinkedIn profile, or cover letter." : "Order your resume, LinkedIn profile, or cover letter in one step, with the questionnaire built in."}
+>
   <PageHead
-    label="Start an order"
-    title="Your order, in one place."
-    lead={`Choose your services, tell me about your experience, and attach your current resume. You see the total as you go, ${site.paypalEmail ? "and pay securely through PayPal once your order is in." : "and I email an invoice once it's in."}`}
+    label={fresh ? "Questionnaire" : "Start an order"}
+    title={fresh ? "Questionnaire Form" : "Your order, in one place."}
+    lead={fresh ? "Complete the form, attach your current resume (if you have one), and add links to the jobs you're applying for. Once I receive your information, I'll be in touch to go over the details." : `Choose your services, tell me about your experience, and attach your current resume. You see the total as you go, ${site.paypalEmail ? "and pay securely through PayPal once your order is in." : "and I email an invoice once it's in."}`}
   />
 
-  <div class="mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_20rem]">
-    <form id="order" method="POST" action="/api/order" enctype="multipart/form-data" novalidate class="flex min-w-0 flex-col gap-12" data-order-form data-fail={`That didn't send. Please try again in a minute, or email ${site.email}.`}>
+  <div class:list={["mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:px-6", !fresh && "lg:grid-cols-[1fr_20rem]"]}>
+    <form id="order" method="POST" action="/api/order" enctype="multipart/form-data" novalidate class:list={["flex min-w-0 flex-col gap-12", fresh && "max-w-3xl"]} data-order-form data-fail={`That didn't send. Please try again in a minute, or email ${site.email}.`}>
       <p class="hidden" aria-hidden="true"><label>Leave this empty: <input name={honeypotField} tabindex="-1" autocomplete="off" /></label></p>
       <div data-form-error role="alert" tabindex="-1" hidden class="rounded-card border border-danger bg-sheet px-4 py-3 font-semibold text-danger"></div>
 
@@ -42,20 +48,20 @@ const choice =
                   <span class="flex-1">
                     <span class="flex items-baseline justify-between gap-4">
                       <span class="font-semibold">{s.name}</span>
-                      <span class="font-display text-lg tabular-nums">{money(s.price)}</span>
+                      {!fresh && <span class="font-display text-lg tabular-nums">{money(s.price)}</span>}
                     </span>
                     <span class="mt-0.5 block text-sm text-muted">{s.fit}</span>
                   </span>
                 </label>
               ))
             }
-            <label class={choice}>
+            {!fresh && <label class={choice}>
               <input type="radio" name="resumeLevel" value="" data-price="0" class="mt-1 accent-[var(--color-accent)]" checked />
               <span class="flex-1">
                 <span class="font-semibold">No resume this time</span>
                 <span class="mt-0.5 block text-sm text-muted">Just a LinkedIn profile.</span>
               </span>
-            </label>
+            </label>}
           </div>
         </div>
 
@@ -69,7 +75,7 @@ const choice =
                   <span class="flex-1">
                     <span class="flex items-baseline justify-between gap-4">
                       <span class="font-semibold">{s.name}</span>
-                      <span class="font-display text-lg tabular-nums">{money(s.price)}</span>
+                      {!fresh && <span class="font-display text-lg tabular-nums">{money(s.price)}</span>}
                     </span>
                     <span class="mt-0.5 block text-sm text-muted">{s.note ?? s.fit}</span>
                   </span>
@@ -136,7 +142,7 @@ const choice =
                 rows={q.short ? undefined : q.id === "achievements" ? 6 : 3}
                 required={q.required ?? true}
                 na={q.required ?? true}
-                hint={q.hint}
+                hint={fresh ? q.hint?.replace("Vital information", "VITAL INFORMATION") : q.hint}
                 error={q.error}
               />
             </div>
@@ -157,7 +163,7 @@ const choice =
                   rows={4}
                   required
                   na
-                  hint={promotionHint}
+                  hint={fresh && i === 0 ? `${jobHint} ${promotionHint}` : promotionHint}
                   error={i === 0 ? "Tell me about your most recent job, or type N/A." : "Fill in this job, or type N/A."}
                 />
               </div>
@@ -184,13 +190,17 @@ const choice =
         <Field id="rush" label="Deadline or rush request" required na hint={`Typical turnaround is ${site.turnaround}. Need it sooner? Tell me when.`} error="Tell me your deadline, or type N/A." />
       </fieldset>
 
-      <div class="flex flex-col gap-3 border-t border-rule pt-10">
+      {fresh ? <div class="flex flex-col gap-3 border-t border-rule pt-10">
+        <button type="submit" class="btn btn-primary w-full text-lg sm:w-fit">Send Questionnaire</button>
+        <p class="text-xs text-muted">Your details are only used for your order.</p>
+        <p class="mt-2 text-sm text-muted">Questions first? <a class="text-accent underline underline-offset-4" href="/contact/#call">Book a free phone consultation.</a></p>
+      </div> : <div class="flex flex-col gap-3 border-t border-rule pt-10">
         <button type="submit" class="btn btn-primary w-full text-lg sm:w-fit">{site.paypalEmail ? "Check out" : "Place my order"}</button>
         <p class="text-xs text-muted">{site.paypalEmail ? "Next you'll go to PayPal to pay by card or PayPal account (no PayPal account needed). Once payment is received, you're on my writing schedule." : "Nothing is charged now. I'll email an invoice, and writing starts once it's paid."} Your details are only used for your order.</p>
-      </div>
+      </div>}
     </form>
 
-    <aside class="lg:sticky lg:top-24 lg:self-start" aria-labelledby="summary-title">
+    {!fresh && <aside class="lg:sticky lg:top-24 lg:self-start" aria-labelledby="summary-title">
       <div class="rounded-card bg-sheet p-6 shadow-[var(--shadow-sheet)]">
         <p id="summary-title" class="label">Your order</p>
         <ul class="mt-4 divide-y divide-rule text-sm" data-summary-lines aria-live="polite">
@@ -203,7 +213,7 @@ const choice =
         <p class="mt-4 text-xs leading-relaxed text-muted">Includes revisions until you're 100% satisfied, plus {site.revisionWindowDays} days of free changes after you approve.</p>
       </div>
       <p class="mt-5 text-sm text-muted">Questions first? <a class="text-accent underline underline-offset-4" href="/contact/#call">Book a free phone consultation.</a></p>
-    </aside>
+    </aside>}
   </div>
 </Base>
 
@@ -214,13 +224,14 @@ const choice =
 
   const form = document.querySelector<HTMLFormElement>("[data-order-form]");
   if (form) {
-    const lines = document.querySelector<HTMLElement>("[data-summary-lines]")!;
-    const totalEl = document.querySelector<HTMLElement>("[data-summary-total]")!;
+    const lines = document.querySelector<HTMLElement>("[data-summary-lines]");
+    const totalEl = document.querySelector<HTMLElement>("[data-summary-total]");
     const pickers = Array.from(form.querySelectorAll<HTMLInputElement>("input[name=resumeLevel], input[name=addons]"));
     type Box = HTMLInputElement | HTMLTextAreaElement;
 
     const picked = () => pickers.filter((p) => p.checked && p.value);
     const render = () => {
+      if (!lines || !totalEl) return; // The questionnaire form has no order summary.
       const items = picked();
       lines.replaceChildren(
         ...(items.length
@@ -319,6 +330,21 @@ const choice =
     for (const a of params.getAll("add")) {
       const box = pickers.find((p) => p.name === "addons" && p.value === a);
       if (box) box.checked = true;
+    }
+    // Without a "No resume" choice, clicking the picked resume level again clears it.
+    if (!pickers.some((p) => p.name === "resumeLevel" && !p.value)) {
+      const levels = pickers.filter((p) => p.name === "resumeLevel");
+      let current = levels.find((p) => p.checked);
+      levels.forEach((p) => {
+        p.addEventListener("change", () => (current = p));
+        p.addEventListener("click", () => {
+          if (current === p) {
+            p.checked = false;
+            current = undefined;
+            save();
+          }
+        });
+      });
     }
     pickers.forEach((p) => p.addEventListener("change", render));
     form.querySelectorAll("input[name=careerLevel]").forEach((r) => r.addEventListener("change", syncStudent));

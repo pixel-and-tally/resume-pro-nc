@@ -2,7 +2,8 @@
 import Base from "../layouts/Base.astro";
 import PageHead from "../components/PageHead.astro";
 import Section from "../components/Section.astro";
-import { freeOffers, services, site } from "../site";
+import { freeOffers, orderLabel, services, site } from "../site";
+import { refreshed } from "../lib/brand";
 import { money } from "../lib/order";
 
 const groups = [
@@ -16,10 +17,10 @@ const orderLink = (id: string, kind: string) => (kind === "resume" ? `/order/?re
   <PageHead
     label="Services & Pricing"
     title="Clear prices. One writer."
-    lead={`Every document is written personally by ${site.owner}. Pick what you need, see the total, and pay ${site.paypalEmail ? "through PayPal" : "by invoice"} once your order is in.`}
+    lead={refreshed() ? `Every document is written personally by ${site.owner}. Pick what you need and fill out the questionnaire form. I'll be in touch to go over the details.` : `Every document is written personally by ${site.owner}. Pick what you need, see the total, and pay ${site.paypalEmail ? "through PayPal" : "by invoice"} once your order is in.`}
   >
     <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-      <a href="/order/" class="btn btn-primary">Start an order</a>
+      <a href="/order/" class="btn btn-primary">{orderLabel()}</a>
       <a href="/free-resume-review/" class="btn btn-quiet">Not sure? Get a free review</a>
     </div>
   </PageHead>

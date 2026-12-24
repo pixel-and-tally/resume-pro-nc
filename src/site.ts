@@ -11,7 +11,7 @@
  * starting point, and tests/site.test.ts pins the starting prices.
  */
 import type { Availability } from "./lib/schedule";
-import { currentBrand } from "./lib/brand";
+import { currentBrand, refreshed } from "./lib/brand";
 
 /** Wix-hosted images from the old site. Copy them into /public before the Wix plan ends. */
 const wix = (id: string, w: number, h: number) =>
@@ -130,7 +130,9 @@ export const services: Service[] = [
     name: "Management Level Resume",
     price: 495,
     kind: "resume",
-    fit: "Management, project management or supervisory experience",
+    get fit() {
+      return refreshed() ? "Management or supervisory experience" : "Management, project management or supervisory experience";
+    },
     summary:
       "Shows your record of achievements, forward-thinking leadership, strategic planning, training, problem solving and documented results. Resumes that open doors so you can close the deal.",
   },
@@ -153,6 +155,9 @@ export const services: Service[] = [
     note: "With a resume order only",
   },
 ];
+
+/** What the buttons to /order/ say. */
+export const orderLabel = () => (refreshed() ? "Questionnaire Form" : "Start an order");
 
 export const freeOffers = [
   {
@@ -178,8 +183,26 @@ export const reviewCriteria = [
   "Grammar and punctuation",
 ];
 
+type Step = { title: string; body: string };
+
+// The refreshed wording (see refreshed() in src/lib/brand.ts).
+const newSteps: Step[] = [
+  { title: "Call or text me", body: "Reach out by phone, text, or the contact form. I'll call you back to learn about your goals and recommend the right service." },
+  { title: "Share your details", body: "Complete the questionnaire form, attach your current resume (if you have one), and add links to the jobs you're applying for." },
+  { title: "Confirmation and payment", body: "Once I receive your information, you will receive a confirmation email and I'll be in touch to go over the details. I'll then send you a payment link. Once payment is received, you will be placed into my writing schedule." },
+  { title: "Review your draft", body: "I will email your resume draft, usually within 7 days (depending on writing schedule). I make revisions until you are 100% happy." },
+  {
+    title: "Receive your final documents",
+    get body() {
+      return `You will receive a Word file for online applications and a PDF for email and print, plus ${site.revisionWindowDays} days of free revisions.`;
+    },
+  },
+];
+
+export const currentSteps = (): Step[] => (refreshed() ? newSteps : steps);
+
 // Nancy's real process, in order (Blake, 2026-11-20): talk first, then details, then payment, then writing.
-export const steps = [
+export const steps: Step[] = [
   { title: "Call or text me", body: "Reach out by phone, text or the contact form. I'll call you back to learn about your goals and recommend the right service." },
   { title: "Share your details", body: "Fill in the questionnaire, attach your current resume, and add links to the jobs you're applying for." },
   { title: "Pay to get on my schedule", body: "I send you a payment link. Once payment and your questionnaire are in, you're on my writing schedule." },
@@ -227,7 +250,26 @@ const ncTestimonials = [
 export const clientQuotes = (): typeof ncTestimonials => (currentBrand() === "pro" ? [] : ncTestimonials);
 export const testimonials = ncTestimonials;
 
-export const faqs = [
+type Faq = { q: string; a: string };
+
+/** Answers that change with the refreshed wording, by question; the rest are shared. */
+const newAnswers: Record<string, () => string> = {
+  "Can you really make this easy? How does it work?": () =>
+    "Absolutely. My job is to make this process easy. Fill out the questionnaire so I can get to know you: the position you want, your skills, experience, education, and accomplishments. Attach your current resume if you have one. No need to worry about spelling, grammar, punctuation, etc. Just give me the facts and dates, and I'll handle the rest.",
+  "How do we communicate?": () =>
+    "That's up to you. Some clients prefer to do everything online. Others want more personal attention and prefer phone calls. I'm flexible and will accommodate what works for you.",
+  "What is the turnaround time?": () => `My typical turnaround is ${site.turnaround} (depending on schedule).`,
+  "Do you have a guarantee?": () =>
+    `You bet. My job isn't finished until you're 100% satisfied with your resume, cover letter, and/or LinkedIn profile. We go over your documents together and I revise until you are completely satisfied. Upon final approval, you have ${site.revisionWindowDays} days of revisions at no charge.`,
+  "Do I really need a LinkedIn profile?": () =>
+    "Here's the deal: LinkedIn is a favorite hunting ground for recruiters and one of the first places employers look for candidates. The basic account is free. Having no profile, or a weak one, can hurt your chances of securing an interview.",
+  "How and when do I pay?": () =>
+    "Upon receipt of your order, an invoice will be sent that can be paid via credit card, debit card, Venmo, or PayPal. Please note that payment must be received prior to being placed into my writing schedule.",
+};
+
+export const currentFaqs = (): Faq[] => (refreshed() ? faqs.map((f) => ({ q: f.q, a: newAnswers[f.q]?.() ?? f.a })) : faqs);
+
+export const faqs: Faq[] = [
   {
     q: "Can you really make this easy? How does it work?",
     a: "Absolutely. My job is to make this process easy. Place your order, then fill in the questionnaire so I can get to know you, the position you want, your skills, experience, education and accomplishments. Attach your current resume if you have one. Don't worry about spelling, grammar or punctuation. Just give me the facts and dates and I'll handle the rest.",

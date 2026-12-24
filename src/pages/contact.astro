@@ -4,11 +4,22 @@ import PageHead from "../components/PageHead.astro";
 import Field from "../components/Field.astro";
 import CallPicker from "../components/CallPicker.astro";
 import { site } from "../site";
+import { refreshed } from "../lib/brand";
+
+const head = refreshed()
+  ? {
+      title: "Let's Talk About Your Resume Needs.",
+      lead: "I would love the opportunity to earn your business and welcome any questions you may have regarding my resume writing services. Feel free to shoot me an email, book a free phone consultation, or call me directly.",
+    }
+  : {
+      title: "Let's talk about your next job.",
+      lead: "I'd love the chance to earn your business and I welcome any questions. Send a message, book a free phone consultation, or call me directly.",
+    };
 import { honeypotField } from "../lib/forms";
 ---
 
 <Base title="Contact" description={`Questions about resume writing? Call, email, send a message, or book a free 30-minute phone consultation with ${site.owner}.`}>
-  <PageHead label="Contact" title="Let's talk about your next job." lead="I'd love the chance to earn your business and I welcome any questions. Send a message, book a free phone consultation, or call me directly." />
+  <PageHead label="Contact" title={head.title} lead={head.lead} />
 
   <div class="mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_18rem]">
     <form id="contact" method="POST" action="/api/contact" novalidate data-contact-form data-fail={`That didn't send. Please try again in a minute, or call ${site.phones[0].number}.`} class="flex min-w-0 flex-col gap-10 rounded-card bg-sheet p-6 shadow-[var(--shadow-sheet)] sm:p-9">
@@ -50,7 +61,7 @@ import { honeypotField } from "../lib/forms";
         </div>
       )}
       <div class="border-t border-rule pt-6">
-        <p class="text-sm text-muted">Ready to go? <a href="/order/" class="text-accent underline underline-offset-4">Start your order</a> or <a href="/free-resume-review/" class="text-accent underline underline-offset-4">get a free review</a>.</p>
+        <p class="text-sm text-muted">Ready to go? <a href="/order/" class="text-accent underline underline-offset-4">{refreshed() ? "Fill out the questionnaire form" : "Start your order"}</a> or <a href="/free-resume-review/" class="text-accent underline underline-offset-4">get a free review</a>.</p>
       </div>
     </aside>
   </div>

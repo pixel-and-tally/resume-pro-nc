@@ -1,7 +1,7 @@
 ---
 import Logo from "./Logo.astro";
 import SiteCredit from "./SiteCredit.astro";
-import { nav, site } from "../site";
+import { nav, orderLabel, site } from "../site";
 const year = new Date().getFullYear();
 ---
 
@@ -17,7 +17,7 @@ const year = new Date().getFullYear();
     <div>
       <p class="label">Pages</p>
       <ul class="mt-4 grid gap-2 text-sm">
-        <li><a class="hover:text-accent" href="/order/">Start an order</a></li>
+        <li><a class="hover:text-accent" href="/order/">{orderLabel()}</a></li>
         <li><a class="hover:text-accent" href="/free-resume-review/">Free resume review</a></li>
         {nav.map((n) => <li><a class="hover:text-accent" href={n.href}>{n.label}</a></li>)}
       </ul>

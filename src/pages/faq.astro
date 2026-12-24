@@ -1,7 +1,9 @@
 ---
 import Base from "../layouts/Base.astro";
 import PageHead from "../components/PageHead.astro";
-import { faqs } from "../site";
+import { currentFaqs } from "../site";
+
+const faqs = currentFaqs();
 
 const jsonLd = {
   "@context": "https://schema.org",

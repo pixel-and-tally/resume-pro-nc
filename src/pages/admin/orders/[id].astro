@@ -3,7 +3,7 @@ import Admin from "../../../layouts/Admin.astro";
 import { brandLabel, withBrand } from "../../../lib/brand";
 import { isAdmin, maxTotalBytes, pickFile, smsLink, telLink, toBase64 } from "../../../lib/admin";
 import { sameOrigin } from "../../../lib/auth";
-import { draftEmail, finalEmail, paidEmail, paymentReminder } from "../../../lib/client-mail";
+import { draftEmail, finalEmail, paidEmail, paymentLinkEmail, paymentReminder } from "../../../lib/client-mail";
 import { isRush, questionnaire } from "../../../lib/forms";
 import { mailConfig, send, type Email } from "../../../lib/mail";
 import { money, paypalLink } from "../../../lib/order";
@@ -76,7 +76,8 @@ if (Astro.request.method === "POST" && sameOrigin(Astro.request)) {
       const link = withBrand(o.brand, () =>
         paypalLink(site.paypalEmail, o.total, `${site.name}: ${o.lines.map((l) => l.name).join(", ")}`, { orderId: o.id, siteUrl: site.url }),
       );
-      await mail(paymentReminder(o, nancy, link));
+      await mail(o.paymentLink ? paymentLinkEmail(o, nancy, link) : paymentReminder(o, nancy, link));
+      if (o.paymentLink) o.paymentLink = "sent";
       o.log.push({ at: now.toISOString(), what: "Emailed: payment link" });
     } else if (action === "writing") {
       setStatus(o, "writing", now, "Started writing");
@@ -172,17 +173,25 @@ const fieldError = (k: string) => (errors[k] ? { "aria-invalid": "true" as const
         <h2 id="next" class={h2}>Next step</h2>
         {o.status === "awaiting-payment" && (
           <div class="mt-4 flex flex-col gap-4">
+            {o.paymentLink && (
+              <form method="post" class="flex flex-col gap-3 border-b border-rule pb-5">
+                <input type="hidden" name="action" value="remind" />
+                <p class="text-sm text-muted">{o.paymentLink === "to-send" ? `${first} has not been sent a price or payment link. Talk to them first, then send it.` : "Payment link sent. You can send it again."}</p>
+                <details class="text-sm text-muted"><summary class="cursor-pointer">What the email says</summary><div class="mt-2 whitespace-pre-line">{paymentLinkEmail(o, site.email, "https://www.paypal.com/").text}</div></details>
+                <button class:list={["btn w-fit", o.paymentLink === "to-send" ? "btn-primary" : "btn-quiet"]}>{o.paymentLink === "to-send" ? "Send payment link" : "Send payment link again"} ({money(o.total)})</button>
+              </form>
+            )}
             <p class="text-sm text-muted">{site.paypalEmail ? "When they pay through PayPal, this happens on its own: the order moves to Queued and they get your \"Received Payment\" email. If they pay another way, mark it here." : "When the payment comes in, mark it paid."} They go on your writing schedule, and your dashboard sets the draft due {site.draftDays} business days out (you can change it).</p>
             <form method="post" class="flex flex-col gap-3">
               <input type="hidden" name="action" value="paid" />
               <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="notify" checked class="size-4 accent-[var(--color-accent)]" /> Send {first} your "Received Payment" email</label>
               <details class="text-sm text-muted"><summary class="cursor-pointer">What the email says</summary><div class="mt-2 whitespace-pre-line">{paidEmail(o, site.email).text}</div></details>
-              <button class="btn btn-primary w-fit">Payment received</button>
+              <button class:list={["btn w-fit", o.paymentLink === "to-send" ? "btn-quiet" : "btn-primary"]}>Payment received</button>
             </form>
-            <form method="post">
+            {!o.paymentLink && <form method="post">
               <input type="hidden" name="action" value="remind" />
               <button class="text-sm font-semibold text-accent underline underline-offset-4">Resend the "questionnaire received" email with the payment link</button>
-            </form>
+            </form>}
           </div>
         )}
         {o.status === "queued" && (

@@ -1,6 +1,6 @@
 ---
 import Logo from "./Logo.astro";
-import { nav, site } from "../site";
+import { nav, orderLabel, site } from "../site";
 
 const path = Astro.url.pathname;
 const current = (href: string) => path === href || path.startsWith(href);
@@ -31,7 +31,7 @@ const phone = site.phones[0];
 
     <div class="hidden items-center gap-5 lg:flex">
       {phone && <a href={`tel:${phone.number}`} class="text-sm text-muted hover:text-ink">{phone.number}</a>}
-      <a href="/order/" class="btn btn-primary !py-2.5 text-sm">Start an order</a>
+      <a href="/order/" class="btn btn-primary !py-2.5 text-sm">{orderLabel()}</a>
     </div>
 
     <details class="group relative lg:hidden">
@@ -54,7 +54,7 @@ const phone = site.phones[0];
             ))
           }
         </ul>
-        <a href="/order/" class="btn btn-primary mt-2 w-full">Start an order</a>
+        <a href="/order/" class="btn btn-primary mt-2 w-full">{orderLabel()}</a>
         {site.phones.map((p) => (
           <a href={`tel:${p.number}`} class="mt-1 block px-3 py-2 text-sm text-muted">{p.label}: {p.number}</a>
         ))}

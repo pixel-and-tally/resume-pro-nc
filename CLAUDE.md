@@ -20,6 +20,10 @@ Rule from the rebuild: no feature of the old site may be lost. Look: clean and p
 - Nancy's testimonials never show on resume-pro.com (`clientQuotes()` returns none): that would be fake reviews.
 - `/admin` on resume-pro.com redirects to www.resumepronc.com (Settings under Brenda's brand would show her details).
   `/admin/send-link/` sends resumepronc.com links only, for now. `tests/brand.test.ts` covers all of this.
+- December 2026 wording and the questionnaire-only order form show on resume-pro.com first (Blake, 2026-12-23): `refreshed()` in
+  `src/lib/brand.ts` switches them. There `/order/` is "Questionnaire Form": services by name, no prices, total or checkout, and the
+  confirmation email says nothing about payment. Nancy talks to the client, then clicks "Send payment link" on the order
+  (`paymentLink` on the record; those orders get no automatic payment reminder). Once Blake approves, make `refreshed()` true for both and remove the old wording.
 
 ## Stack
 

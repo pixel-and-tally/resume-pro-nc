@@ -86,6 +86,30 @@ export function questionnaireReceived(name: string, total: number, items: string
   ]);
 }
 
+/** Sent automatically when the questionnaire form comes in. Nothing about price or payment: Nancy gets in touch first. */
+export function questionnaireOnlyReceived(name: string, nancy: string): Email {
+  return letter("Resume Questionnaire Received", nancy, [
+    `Hi ${first(name)},`,
+    "I am in receipt of your online questionnaire form. Thank you for providing me with a lot of great information. I will review it and be in touch with you soon to go over the details and next steps.",
+    "Do not hesitate to call if you have any questions or would like to add anything in the meantime.",
+    "Thank you!",
+  ]);
+}
+
+/** Nancy's click, after she has talked to the client about their questionnaire. */
+export const paymentLinkEmail = (o: OrderRecord, nancy: string, payLink: string) =>
+  withBrand(o.brand, () =>
+    letter("Your Payment Link", nancy, [
+      `Hi ${first(o.name)},`,
+      `Your order: ${o.lines.map((l) => l.name).join(", ")}. Total: ${money(o.total)}.`,
+      payLink
+        ? { before: "Please note that payment must be received prior to being placed into my resume writing schedule and starting the writing process. You may simply click on the following link to submit payment: ", link: { text: "Pay with PayPal or card", href: payLink }, after: "." }
+        : "Please note that payment must be received prior to being placed into my resume writing schedule and starting the writing process. I'll email you an invoice you can pay by credit card, debit card or PayPal.",
+      "Do not hesitate to call if you have any questions or require additional information from me.",
+      "Thank you!",
+    ]),
+  );
+
 /** The order page, with the package Nancy suggested on the call already picked. */
 export const orderLink = (level = "") => `${site.url}/order/${level ? `?resume=${encodeURIComponent(level)}` : ""}`;
 

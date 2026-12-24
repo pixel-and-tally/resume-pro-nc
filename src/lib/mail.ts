@@ -2,6 +2,7 @@
 // Reply-To is the visitor, so hitting Reply answers them.
 import { buildCallIcs, formatDate, formatTime, type Availability } from "./schedule";
 import { site } from "../site";
+import { refreshed } from "./brand";
 import { brandLabel, currentBrand } from "./brand";
 import { money } from "./order";
 import { questionnaire, toAttachment, type ContactValue, type OrderValue, type ReviewValue } from "./forms";
@@ -114,7 +115,9 @@ export async function orderEmail(v: OrderValue, dashboardUrl = "", now = new Dat
       `  Total: ${money(v.priced.total)}`,
       v.rush ? `  Deadline or rush request: ${v.rush}` : "",
       "",
-      "When the payment comes in, mark it paid in your dashboard. That emails them and puts them on your writing schedule.",
+      refreshed()
+        ? "They have not been sent a price or payment link. Get in touch first, then send the payment link from the order in your dashboard."
+        : "When the payment comes in, mark it paid in your dashboard. That emails them and puts them on your writing schedule.",
       ...dashboardLine(dashboardUrl),
       "",
       "CONTACT",

@@ -59,6 +59,11 @@ export type OrderRecord = {
   dueDate?: string;
   draftCount: number;
   deliveredAt?: string;
+  /**
+   * Set on questionnaire-form orders, where Nancy talks to the client first and
+   * sends the payment link herself. These never get an automatic payment email.
+   */
+  paymentLink?: "to-send" | "sent";
   /** When the automatic payment reminder went out (it only goes once). */
   autoReminderAt?: string;
   /** When Nancy checked in after delivery to see how the job search is going. */

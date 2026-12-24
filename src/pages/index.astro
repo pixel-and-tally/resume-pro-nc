@@ -5,12 +5,14 @@ import ResumeSheet from "../components/ResumeSheet.astro";
 import Steps from "../components/Steps.astro";
 import Testimonials from "../components/Testimonials.astro";
 import { getCollection } from "astro:content";
-import { clientQuotes, freeOffers, services, site } from "../site";
+import { clientQuotes, freeOffers, orderLabel, services, site } from "../site";
+import { refreshed } from "../lib/brand";
 import { money } from "../lib/order";
 
 const posts = (await getCollection("blog")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
 const resumes = services.filter((s) => s.kind === "resume");
 const extras = services.filter((s) => s.kind !== "resume");
+const fresh = refreshed();
 const promises = [
   { title: "Written by me.", body: "Never outsourced or automated." },
   { title: `First draft in ${site.turnaround}.`, body: "Rush is possible." },
@@ -28,15 +30,32 @@ const promises = [
     )}
     <div class="absolute inset-0 -z-10 bg-linear-to-r from-ink/90 via-ink/70 to-ink/20"></div>
     <div class="mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-28 lg:py-32">
-      <p class="label !text-inverse/80">Entry level to executive</p>
-      <h1 class="mt-5 text-[2.75rem] leading-[1.05] text-inverse sm:text-6xl lg:text-7xl">
+      {!fresh && <p class="label mb-5 !text-inverse/80">Entry level to executive</p>}
+      <h1 class="text-[2.75rem] leading-[1.05] text-inverse sm:text-6xl lg:text-7xl">
         Get noticed.<br /><em>Get hired.</em>
       </h1>
-      <p class="mt-6 max-w-md text-lg leading-relaxed text-inverse/90">Resumes, LinkedIn profiles and cover letters, written by me.</p>
+      {fresh ? (
+        <p class="mt-6 max-w-md text-lg leading-relaxed text-inverse/90">
+          <strong class="block text-xl font-semibold text-inverse">Entry Level to Executive</strong>
+          Resumes, LinkedIn Profiles, and Cover Letters
+        </p>
+      ) : (
+        <p class="mt-6 max-w-md text-lg leading-relaxed text-inverse/90">Resumes, LinkedIn profiles and cover letters, written by me.</p>
+      )}
       <div class="mt-9 flex flex-col gap-3 sm:flex-row">
-        <a href="/order/" class="btn btn-primary">Start an order</a>
-        <a href="/services/" class="btn btn-quiet">Services and pricing</a>
-        <a href="/free-resume-review/" class="btn btn-quiet">Free resume review</a>
+        {fresh ? (
+          <>
+            <a href="/services/" class="btn btn-quiet">Services &amp; Pricing</a>
+            <a href="/order/" class="btn btn-primary">{orderLabel()}</a>
+            <a href="/free-resume-review/" class="btn btn-quiet">Free Resume Review</a>
+          </>
+        ) : (
+          <>
+            <a href="/order/" class="btn btn-primary">{orderLabel()}</a>
+            <a href="/services/" class="btn btn-quiet">Services and pricing</a>
+            <a href="/free-resume-review/" class="btn btn-quiet">Free resume review</a>
+          </>
+        )}
       </div>
     </div>
   </section>
@@ -65,7 +84,7 @@ const promises = [
             </li>
           ))}
         </ul>
-        {site.award && (
+        {site.award && !fresh && (
           <figure class="mt-7 flex items-center gap-4">
             <img src={site.award} alt={site.awardText} width="899" height="845" class="h-auto w-24 shrink-0" />
             <figcaption class="font-display text-lg">{site.awardText}</figcaption>
@@ -77,7 +96,7 @@ const promises = [
           Prefer to talk first? <a href="/contact/#call" class="text-accent underline underline-offset-4">Book a free 30-minute phone consultation.</a>
         </p>
       </div>
-      {site.video && (
+      {site.video && !fresh && (
         <div class="md:col-span-2">
           <iframe src={`https://www.youtube-nocookie.com/embed/${site.video}?rel=0`} title={`A message from ${site.owner}`} loading="lazy"
             allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen
@@ -90,7 +109,19 @@ const promises = [
   <Section label="Why it matters" tone="sunk">
     <div class="grid items-center gap-14 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
       <div>
-        <h2 class="text-3xl sm:text-4xl">A strong resume is everything.</h2>
+        <h2 class="text-3xl sm:text-4xl">{fresh ? "A Strong Resume Is EVERYTHING" : "A strong resume is everything."}</h2>
+        {fresh ? (
+        <div class="mt-6 space-y-4 text-lg leading-relaxed text-muted">
+          <p>
+            I get it... Job hunting is stressful. Creating your own resume and writing about yourself can be scary,
+            overwhelming, and let's face it, a little awkward.
+          </p>
+          <p>
+            Now take a deep breath and relax. I've got you covered. Simply provide your information, facts, and dates.
+            I'll take it from there. It's that simple!
+          </p>
+        </div>
+        ) : (
         <div class="mt-6 space-y-4 text-lg leading-relaxed text-muted">
           <p>I get it. Job hunting is stressful. Writing about yourself can be overwhelming, and let's face it, a little awkward.</p>
           <p>
@@ -98,10 +129,24 @@ const promises = [
             I'll take it from there. It's that simple.
           </p>
         </div>
+        )}
       </div>
-      <div class="px-4 sm:px-16 lg:px-0"><ResumeSheet /></div>
+      <div class="px-4 sm:px-16 lg:px-0">
+        {fresh && site.award
+          ? <img src={site.award} alt={site.awardText} width="899" height="845" loading="lazy" class="mx-auto h-auto w-full max-w-sm" />
+          : <ResumeSheet />}
+      </div>
     </div>
   </Section>
+
+  {/* The refreshed page keeps "A Strong Resume Is EVERYTHING" right under the intro, so the video comes after it. */}
+  {fresh && site.video && (
+    <div class="mx-auto max-w-6xl px-4 pt-16 sm:px-6 md:pt-20">
+      <iframe src={`https://www.youtube-nocookie.com/embed/${site.video}?rel=0`} title={`A message from ${site.owner}`} loading="lazy"
+        allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen
+        class="mx-auto aspect-video w-full max-w-3xl rounded-card border border-rule shadow-[var(--shadow-sheet)]"></iframe>
+    </div>
+  )}
 
   <Section label="Services">
     <div class="flex flex-wrap items-end justify-between gap-4">
@@ -160,7 +205,7 @@ const promises = [
   <Section label="How it works" tone="sunk">
     <h2 class="text-3xl sm:text-4xl">Five simple steps.</h2>
     <div class="mt-10"><Steps /></div>
-    <a href="/order/" class="btn btn-primary mt-10">Start an order</a>
+    <a href="/order/" class="btn btn-primary mt-10">{orderLabel()}</a>
   </Section>
 
   {clientQuotes().length > 0 && (

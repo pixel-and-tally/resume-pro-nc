@@ -5,6 +5,8 @@ import { money } from "./order";
 import { addBusinessDays, formatDay, type MessageRecord, type OrderRecord } from "./records";
 import { isRush } from "./forms";
 import { localDateString } from "./schedule";
+import { withBrand } from "./brand";
+import { site } from "../site";
 
 export const deskTimeZone = "America/New_York";
 
@@ -79,13 +81,21 @@ export function agenda(orders: OrderRecord[], messages: MessageRecord[], now: Da
 
     if (o.status === "awaiting-payment") {
       const waited = daysBetween(dayOf(o.createdAt), today);
-      if (waited >= deskRules.unpaidDays) {
+      if (o.paymentLink === "to-send") {
+        add({
+          ...base,
+          tone: "today",
+          title: `Contact ${o.name}, then send the payment link`,
+          detail: `Questionnaire is in. ${items(o)}, ${money(o.total)}. No payment link sent yet.${rush}`,
+          text: withBrand(o.brand, () => `Hi ${first(o.name)}, it's ${site.firstName} with ${site.name}. I got your questionnaire, thank you! Do you have a few minutes to talk about your resume today?`),
+        });
+      } else if (waited >= deskRules.unpaidDays) {
         add({
           ...base,
           tone: "soon",
           title: `Check in on ${o.name}'s payment`,
           detail: `Questionnaire came in ${plural(waited, "day")} ago, ${money(o.total)} not paid yet.${o.autoReminderAt ? " The automatic reminder already went out, so a call or text works best now." : ""}`,
-          text: `Hi ${first(o.name)}, it's Nancy with Resume Pro NC. I got your questionnaire, thank you! Just checking whether you had any questions before you check out. Once payment is in, I'll put you on my writing schedule.`,
+          text: `Hi ${first(o.name)}, it's ${withBrand(o.brand, () => `${site.firstName} with ${site.name}`)}. I got your questionnaire, thank you! Just checking whether you had any questions before you ${o.paymentLink ? "pay" : "check out"}. Once payment is in, I'll put you on my writing schedule.`,
         });
       }
     }

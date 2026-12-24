@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import Section from "../components/Section.astro";
 import Testimonials from "../components/Testimonials.astro";
-import { clientQuotes, site } from "../site";
+import { clientQuotes, orderLabel, site } from "../site";
 ---
 
 <Base title={`About ${site.firstName}`} description={`${site.owner} is the Resume Pro: a writer with a corporate background who writes every resume personally.`}>
@@ -41,6 +41,6 @@ import { clientQuotes, site } from "../site";
 
   <Section label={clientQuotes().length ? "Clients say" : "Get started"}>
     {clientQuotes().length > 0 && <Testimonials limit={2} />}
-    <a href="/order/" class="btn btn-primary mt-10">Start an order</a>
+    <a href="/order/" class="btn btn-primary mt-10">{orderLabel()}</a>
   </Section>
 </Base>

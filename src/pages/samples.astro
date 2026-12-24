@@ -1,14 +1,19 @@
 ---
 import Base from "../layouts/Base.astro";
 import PageHead from "../components/PageHead.astro";
-import { samples, site } from "../site";
+import { orderLabel, samples, site } from "../site";
+import { refreshed } from "../lib/brand";
+
+const lead = refreshed()
+  ? `These samples give you an idea of my writing style. Each one was created for a specific client based on their abilities, experience, skill sets, education, and career path. The resume I create for you will be personalized based on you and you alone. Never a copy of someone else's. You are "one of a kind" and you'll be treated that way.`
+  : "These samples give you an idea of my writing style. Each one was created for a specific client based on their abilities, experience, skills, education and career path. Yours will be written for you and you alone, never a copy of someone else's. You are one of a kind, and you'll be treated that way.";
 ---
 
 <Base title="Sample Resumes" description={`Samples of resumes written by ${site.owner}. Every resume is personalized for one client, never a template.`}>
   <PageHead
     label="Samples"
     title="Samples of my work."
-    lead="These samples give you an idea of my writing style. Each one was created for a specific client based on their abilities, experience, skills, education and career path. Yours will be written for you and you alone, never a copy of someone else's. You are one of a kind, and you'll be treated that way."
+    lead={lead}
   />
 
   <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
@@ -47,7 +52,7 @@ import { samples, site } from "../site";
       </dialog>
     )}
     <div class="mt-14 flex flex-col gap-3 border-t border-rule pt-10 sm:flex-row">
-      <a href="/order/" class="btn btn-primary">Start an order</a>
+      <a href="/order/" class="btn btn-primary">{orderLabel()}</a>
       <a href="/free-resume-review/" class="btn btn-quiet">Get a free review first</a>
     </div>
   </div>

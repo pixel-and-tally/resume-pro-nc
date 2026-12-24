@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import Section from "../components/Section.astro";
 import Testimonials from "../components/Testimonials.astro";
-import { clientQuotes, site } from "../site";
+import { clientQuotes, orderLabel, site } from "../site";
 ---
 
 <Base title={`About ${site.firstName}`} description={`${site.owner} is the Resume Pro: a writer with a corporate background who writes every resume personally.`}>
@@ -31,21 +31,16 @@ import { clientQuotes, site } from "../site";
       <div><dt class="font-display text-xl">What I write</dt><dd class="mt-2 text-muted">Job-winning resumes, cover letters and LinkedIn profiles for all industries, positions and skill levels.</dd></div>
       <div><dt class="font-display text-xl">How I work</dt><dd class="mt-2 text-muted">Every document is personally written by me, never outsourced or automated.</dd></div>
     </dl>
-  </Section>
-
-  <Section label="Coaching partner" tone="sunk">
-    <div class="flex flex-col gap-6 sm:flex-row sm:items-center">
-      {site.dougPhoto && <img src={site.dougPhoto} alt="Doug Burtch, interview coach" width="480" height="600" loading="lazy" class="aspect-[4/5] w-32 rounded-card object-cover" />}
-      <div>
-        <h2 class="text-3xl">Doug Burtch, interview coach</h2>
-        <p class="mt-3 max-w-2xl leading-relaxed text-muted">A retired Fortune 500 executive who helps clients prepare for common and complex interview questions, build confidence, and sell themselves.</p>
-        <a href="/interview-coaching/" class="mt-3 inline-block font-semibold text-accent underline underline-offset-4">About interview coaching</a>
-      </div>
-    </div>
+    {site.award && (
+      <figure class="mt-10 flex items-center gap-5">
+        <img src={site.award} alt={site.awardText} width="899" height="845" loading="lazy" class="h-auto w-28 shrink-0" />
+        <figcaption class="font-display text-xl">{site.awardText}</figcaption>
+      </figure>
+    )}
   </Section>
 
   <Section label={clientQuotes().length ? "Clients say" : "Get started"}>
     {clientQuotes().length > 0 && <Testimonials limit={2} />}
-    <a href="/order/" class="btn btn-primary mt-10">Start an order</a>
+    <a href="/order/" class="btn btn-primary mt-10">{orderLabel()}</a>
   </Section>
 </Base>

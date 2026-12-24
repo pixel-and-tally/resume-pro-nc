@@ -13,13 +13,17 @@ Rule from the rebuild: no feature of the old site may be lost. Look: clean and p
   her name, photo (`public/brenda.jpg`), YouTube video, Jacksonville FL phone, Brenda@Resume-Pro.com. `src/lib/brand.ts`
   picks the brand from the host (`resume-pro.localhost:4321` locally) and `src/middleware.ts` renders the page inside it;
   `site` in `src/site.ts` is a Proxy that returns the `pro` overrides on that brand. Prices, hours, turnaround and PayPal
-  (nancy@resumepronc.com) stay shared.
+  (ncturner109@gmail.com) stay shared.
 - Orders and messages from resume-pro.com go into Nancy's one dashboard with `brand: "pro"` (shown as "via resume-pro.com"),
   her notification subjects start with "[resume-pro.com]", and client emails for those orders are signed by Brenda with
   Reply-To her address. Nancy's Google review link is left out on them.
 - Nancy's testimonials never show on resume-pro.com (`clientQuotes()` returns none): that would be fake reviews.
 - `/admin` on resume-pro.com redirects to www.resumepronc.com (Settings under Brenda's brand would show her details).
   `/admin/send-link/` sends resumepronc.com links only, for now. `tests/brand.test.ts` covers all of this.
+- December 2026 wording and the questionnaire-only order form show on resume-pro.com first (Blake, 2026-12-23): `refreshed()` in
+  `src/lib/brand.ts` switches them. There `/order/` is "Questionnaire Form": services by name, no prices, total or checkout, and the
+  confirmation email says nothing about payment. Nancy talks to the client, then clicks "Send payment link" on the order
+  (`paymentLink` on the record; those orders get no automatic payment reminder). Once Blake approves, make `refreshed()` true for both and remove the old wording.
 
 ## Stack
 
@@ -44,7 +48,7 @@ Rule from the rebuild: no feature of the old site may be lost. Look: clean and p
   `src/morning-run.ts` (Cloudflare cron trigger in `wrangler.jsonc`, free) emails Nancy the Today list and sends ONE automatic payment reminder
   per order unpaid `autoPaymentReminderDays` (site.ts; 0 = off). Everything else to clients stays Nancy's click.
 - Payment: "Check out" on the order form saves the order, then sends the client to PayPal for the exact total
-  (`paypalEmail` in `src/site.ts`, nancy@resumepronc.com), with the order id as `custom`. PayPal reports the payment to
+  (`paypalEmail` in `src/site.ts`, ncturner109@gmail.com, Nancy's PayPal login), with the order id as `custom`. PayPal reports the payment to
   `/api/paypal-ipn` (`src/lib/paypal.ts`), which verifies it, marks the order paid and sends "Received Payment".
   After a phone call Nancy sends the order link from `/admin/send-link/` (email, or a one-tap text). Empty `paypalEmail` switches all copy to "I email an invoice".
 - Order form questions and intake.md: `questionnaire` in `src/lib/forms.ts` drives the form, the server checks, Nancy's email and the

@@ -23,5 +23,12 @@ export const currentBrand = (): BrandId => store.getStore() ?? "nc";
 /** Runs fn with the given brand, so site.ts values inside it are that brand's. */
 export const withBrand = <T>(brand: BrandId | undefined, fn: () => T): T => store.run(brand ?? "nc", fn);
 
+/**
+ * The December 2026 wording and questionnaire-only order form. On resume-pro.com
+ * first; once it's approved there, make this return true (and then drop the old
+ * wording) to bring it to resumepronc.com too.
+ */
+export const refreshed = (): boolean => currentBrand() === "pro";
+
 /** Shown in Nancy's dashboard and on her notification emails. */
 export const brandLabel = (brand: BrandId | undefined) => (brand === "pro" ? "resume-pro.com" : "");

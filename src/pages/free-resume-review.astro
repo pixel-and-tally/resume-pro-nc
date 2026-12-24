@@ -3,12 +3,13 @@ import Base from "../layouts/Base.astro";
 import PageHead from "../components/PageHead.astro";
 import Field from "../components/Field.astro";
 import { reviewCriteria, site } from "../site";
+import { refreshed } from "../lib/brand";
 import { honeypotField, maxUploadBytes, uploadTypes } from "../lib/forms";
 const mb = Math.round(maxUploadBytes / 1024 / 1024);
 ---
 
 <Base title="Free Resume Review" description="Is your resume the best it can be? Send it for a fast, free, no-strings review on 8 points.">
-  <PageHead label="Free Resume Review" title="Is your resume the best it can be?" lead="Send your current resume for a fast, free, no-strings review. You get a fair and honest opinion of how it reads to employers. What do you have to lose?" />
+  <PageHead label="Free Resume Review" title="Is your resume the best it can be?" lead={refreshed() ? "Send your current resume for a fast, free, no-strings-attached review. You get a fair and honest opinion of its relevancy and professionalism. What do you have to lose?" : "Send your current resume for a fast, free, no-strings review. You get a fair and honest opinion of how it reads to employers. What do you have to lose?"} />
 
   <div class="mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:px-6 md:grid-cols-[11rem_1fr] md:gap-12">
     <div>

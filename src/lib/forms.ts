@@ -131,6 +131,10 @@ export const noAnswer = (s: string) => !s || /^(n\/?a|none|not applicable|nothin
 /** A rush box answered "N/A", "None" or "No" is not a rush. */
 export const isRush = (s: string) => !noAnswer(s) && !/^no[.!]?$/i.test(s.trim());
 
+/** Refreshed wording for Job 1 (used on the order page). */
+export const jobHint =
+  "Provide name of company, city and state, job title or position, and number of people you supervise. Detail your job functions and level of authority. Be sure to provide accomplishments and results such as new clients acquired, sales revenues, cost reductions, increase in profits, customer ratings, client satisfaction scores, complaints resolved, employee retention, etc. Please provide all positions within each company with job titles and dates for each position.";
+
 export const promotionHint = "Were you promoted? From what to what, and when?";
 
 export const careerLevels = ["Student or recent graduate", "Entry level", "Experienced professional", "Manager", "Senior manager or Director", "Executive"] as const;

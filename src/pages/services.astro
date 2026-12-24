@@ -2,25 +2,25 @@
 import Base from "../layouts/Base.astro";
 import PageHead from "../components/PageHead.astro";
 import Section from "../components/Section.astro";
-import { freeOffers, services, site } from "../site";
+import { freeOffers, orderLabel, services, site } from "../site";
+import { refreshed } from "../lib/brand";
 import { money } from "../lib/order";
 
 const groups = [
   { label: "Resumes", intro: "Choose the level that matches your experience.", items: services.filter((s) => s.kind === "resume") },
   { label: "Add-ons", intro: "Order on their own or with a resume.", items: services.filter((s) => s.kind === "addon") },
-  { label: "Coaching", intro: "Get ready for the interview your resume earns.", items: services.filter((s) => s.kind === "coaching") },
 ];
 const orderLink = (id: string, kind: string) => (kind === "resume" ? `/order/?resume=${id}` : `/order/?add=${id}`);
 ---
 
-<Base title="Services & Pricing" description={`Resume writing from $295, LinkedIn profiles $325, cover letters $55 and interview coaching $150. Personally written by ${site.owner}.`}>
+<Base title="Services & Pricing" description={`Resume writing from $295, LinkedIn profiles $325 and cover letters $55. Personally written by ${site.owner}.`}>
   <PageHead
     label="Services & Pricing"
     title="Clear prices. One writer."
-    lead={`Every document is written personally by ${site.owner}. Pick what you need, see the total, and pay ${site.paypalEmail ? "through PayPal" : "by invoice"} once your order is in.`}
+    lead={refreshed() ? `Every document is written personally by ${site.owner}. Pick what you need and fill out the questionnaire form. I'll be in touch to go over the details.` : `Every document is written personally by ${site.owner}. Pick what you need, see the total, and pay ${site.paypalEmail ? "through PayPal" : "by invoice"} once your order is in.`}
   >
     <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-      <a href="/order/" class="btn btn-primary">Start an order</a>
+      <a href="/order/" class="btn btn-primary">{orderLabel()}</a>
       <a href="/free-resume-review/" class="btn btn-quiet">Not sure? Get a free review</a>
     </div>
   </PageHead>
@@ -36,11 +36,6 @@ const orderLink = (id: string, kind: string) => (kind === "resume" ? `/order/?re
                 <h2 class="text-2xl sm:text-3xl">{s.name}</h2>
                 <p class="mt-2 text-sm font-semibold text-accent">{s.fit}</p>
                 <p class="mt-3 max-w-2xl leading-relaxed text-muted">{s.summary}</p>
-                {s.kind === "coaching" && (
-                  <a href="/interview-coaching/" class="mt-3 inline-block text-sm font-semibold underline underline-offset-4">
-                    Meet your coach
-                  </a>
-                )}
               </div>
               <div class="flex items-center justify-between gap-6 sm:flex-col sm:items-end sm:justify-start">
                 <p class="font-display text-4xl tabular-nums">{money(s.price)}</p>

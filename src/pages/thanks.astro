@@ -52,6 +52,9 @@ import { site } from "../site";
       a.hidden = false;
       root.querySelector<HTMLElement>("[data-pay-note]")!.textContent = "Pay securely through PayPal by credit card, debit card or PayPal account. You don't need a PayPal account. Writing starts once payment is received.";
     }
+  } else if (kind === "questionnaire") {
+    title.textContent = "Thank you. Your questionnaire is in.";
+    lead.textContent = "I've emailed you a confirmation. I'll review your information and be in touch soon to go over the details. If you don't see the email, check your spam folder.";
   } else if (kind === "paid") {
     title.textContent = "Thank you. Your payment is in.";
     lead.textContent = "Your questionnaire and payment are received, so you're on my writing schedule. You'll get a confirmation email shortly, and I'll contact you if I need anything else while I write.";

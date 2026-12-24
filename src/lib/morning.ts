@@ -38,7 +38,7 @@ export async function runMorning(opts: MorningOptions) {
 
   if (opts.autoReminderDays > 0) {
     for (const o of orders) {
-      if (o.status !== "awaiting-payment" || o.autoReminderAt) continue;
+      if (o.status !== "awaiting-payment" || o.autoReminderAt || o.paymentLink) continue; // paymentLink: Nancy handles payment herself
       const created = localDateString(new Date(o.createdAt), deskTimeZone);
       const age = Math.round((Date.parse(`${today}T12:00:00Z`) - Date.parse(`${created}T12:00:00Z`)) / 86_400_000);
       if (age < opts.autoReminderDays) continue;

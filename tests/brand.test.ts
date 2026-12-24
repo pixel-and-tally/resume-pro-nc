@@ -23,6 +23,14 @@ describe("brand by host", () => {
   });
 });
 
+describe("sender name on client emails", () => {
+  it("is Resume Pro for resume-pro.com orders, also from the dashboard, and unchanged for resumepronc.com", () => {
+    const order = { name: "Ann Lee", lines: [{ name: "Professional Resume" }], total: 100 } as unknown as OrderRecord;
+    expect(paymentLinkEmail({ ...order, brand: "pro" }, "nancy@example.test", "https://x").fromName).toBe("Resume Pro");
+    expect(paymentLinkEmail(order, "nancy@example.test", "https://x").fromName).toBeUndefined();
+  });
+});
+
 describe("site facts per brand", () => {
   it("are Brenda's on resume-pro.com and Nancy's otherwise", () => {
     expect(site.owner).toBe("Nancy Turner");

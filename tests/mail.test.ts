@@ -51,6 +51,12 @@ describe("emails", () => {
   it("sends through Resend and throws on failure", async () => {
     const ok = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
     await send({ subject: "s", text: "t", replyTo: "a@b.co" }, { apiKey: "k", to: "n@x.co", from: "f@x.co" }, undefined, ok);
+    // A sender name on the email replaces the configured one; the address stays.
+    for (const from of ["Resume Pro NC <f@x.co>", "f@x.co"]) {
+      const named = vi.fn(async (_url: unknown, _init?: RequestInit) => new Response("{}"));
+      await send({ subject: "s", text: "t", replyTo: "a@b.co", fromName: "Resume Pro" }, { apiKey: "k", to: "n@x.co", from }, undefined, named as unknown as typeof fetch);
+      expect(JSON.parse(String(named.mock.calls[0][1]?.body)).from).toBe("Resume Pro <f@x.co>");
+    }
     expect(JSON.parse(ok.mock.calls[0][1].body)).toMatchObject({ to: ["n@x.co"], reply_to: "a@b.co" });
     const bad = vi.fn().mockResolvedValue(new Response("nope", { status: 500 }));
     await expect(send({ subject: "s", text: "t", replyTo: "a@b.co" }, { apiKey: "k", to: "n", from: "f" }, undefined, bad)).rejects.toThrow("500");

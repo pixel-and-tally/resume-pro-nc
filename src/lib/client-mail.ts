@@ -51,7 +51,8 @@ function compose(subject: string, replyTo: string, paras: Para[], attachments?: 
     `<a href="${esc(site.url)}">${esc(domain)}</a>`,
   ].join("<br>");
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5">${body}<p style="margin:22px 0 0">${sig}</p></div>`;
-  return { subject, replyTo, text, html, attachments };
+  // CONTACT_FROM_EMAIL says "Resume Pro NC"; resume-pro.com clients should see "Resume Pro".
+  return { subject, replyTo, text, html, attachments, ...(currentBrand() === "pro" ? { fromName: site.name } : {}) };
 }
 
 const price = (id: string) => money(services.find((s) => s.id === id)?.price ?? 0);

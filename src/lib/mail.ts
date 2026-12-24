@@ -13,7 +13,7 @@ const tagged = (subject: string) => (brandLabel(currentBrand()) ? `[${brandLabel
 
 export type SendConfig = { apiKey: string; to: string; from: string };
 type Attachment = { filename: string; content: string };
-export type Email = { subject: string; text: string; html?: string; replyTo: string; attachments?: Attachment[] };
+export type Email = { subject: string; text: string; html?: string; replyTo: string; attachments?: Attachment[]; /** Shown as the sender instead of the name in CONTACT_FROM_EMAIL. */ fromName?: string };
 
 const dashboardLine = (url: string) => (url ? ["", `Open it in your dashboard: ${url}`] : []);
 const section = (title: string, body: string) => (body ? `${title}\n${body}\n` : "");
@@ -139,12 +139,15 @@ export async function orderEmail(v: OrderValue, dashboardUrl = "", now = new Dat
   };
 }
 
+/** "Name <address>" with the name swapped; the address stays the verified one. */
+const fromAs = (from: string, name?: string) => (name ? `${name} <${from.match(/<([^>]+)>/)?.[1] ?? from}>` : from);
+
 export async function send(email: Email, cfg: SendConfig, to = cfg.to, fetcher: typeof fetch = fetch) {
   const res = await fetcher("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${cfg.apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: cfg.from,
+      from: fromAs(cfg.from, email.fromName),
       to: [to],
       reply_to: email.replyTo,
       subject: email.subject,
